@@ -11,25 +11,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.OPENROUTER_API_KEY;
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "Chave da inteligência artificial não configurada." },
+        { error: "Chave do OpenRouter não configurada." },
         { status: 500 }
       );
     }
 
     const response = await fetch(
-      "https://api.openai.com/v1/responses",
+      "https://openrouter.ai/api/v1/responses",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
+          "X-Title": "NIZADSPACE AI",
         },
         body: JSON.stringify({
-          model: "gpt-6.3-astra",
+          model: "openrouter/free",
           instructions:
             "És o NIZADSPACE AI, um assistente inteligente, claro, educado e prestável. Responde em português quando o utilizador escrever em português.",
           input: message,
@@ -41,13 +42,17 @@ export async function POST(request: Request) {
 
     if (!response.ok) {
       return NextResponse.json(
-        { error: data.error?.message || "Erro ao contactar a IA." },
+        {
+          error:
+            data.error?.message ||
+            "Erro ao contactar o serviço de inteligência artificial.",
+        },
         { status: response.status }
       );
     }
 
     return NextResponse.json({
-      reply: data.output_text,
+      reply: data.output_text || "Não foi possível obter uma resposta.",
     });
   } catch {
     return NextResponse.json(
