@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   ArrowUp,
   BrainCircuit,
@@ -48,13 +48,49 @@ const features = [
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
+  const [reply, setReply] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!prompt.trim()) return;
+    const message = prompt.trim();
 
-    alert("O motor de inteligência artificial será ligado numa próxima etapa.");
+    if (!message || loading) return;
+
+    setLoading(true);
+    setError("");
+    setReply("");
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Não foi possível obter uma resposta."
+        );
+      }
+
+      setReply(data.reply || "A IA não devolveu texto nesta resposta.");
+      setPrompt("");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Ocorreu um erro. Tenta novamente."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -62,7 +98,9 @@ export default function Home() {
       <header className="header">
         <div className="logo">
           <BrainCircuit size={29} />
-          <span>NIZADSPACE <b>AI</b></span>
+          <span>
+            NIZADSPACE <b>AI</b>
+          </span>
         </div>
 
         <button
@@ -97,10 +135,55 @@ export default function Home() {
             aria-label="Escreve a tua pergunta"
           />
 
-          <button type="submit" aria-label="Enviar pergunta">
-            <ArrowUp size={22} />
+          <button type="submit" aria-label="Enviar pergunta" disabled={loading}>
+            {loading ? "..." : <ArrowUp size={22} />}
           </button>
         </form>
+
+        {loading && (
+          <p style={{ marginTop: "15px" }}>
+            NIZADSPACE AI está a preparar a resposta...
+          </p>
+        )}
+
+        {error && (
+          <div
+            style={{
+              marginTop: "20px",
+              padding: "15px",
+              borderRadius: "12px",
+              background: "rgba(255, 0, 70, 0.12)",
+              border: "1px solid rgba(255, 0, 70, 0.4)",
+              color: "#ff8da8",
+              textAlign: "left",
+              whiteSpace: "pre-wrap",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        {reply && (
+          <div
+            style={{
+              marginTop: "25px",
+              padding: "20px",
+              borderRadius: "14px",
+              background: "rgba(130, 70, 255, 0.12)",
+              border: "1px solid rgba(160, 100, 255, 0.4)",
+              color: "#ffffff",
+              textAlign: "left",
+              lineHeight: "1.7",
+              whiteSpace: "pre-wrap",
+              overflowWrap: "anywhere",
+            }}
+          >
+            <strong style={{ color: "#c5a2ff" }}>
+              NIZADSPACE AI
+            </strong>
+            <p style={{ marginTop: "10px" }}>{reply}</p>
+          </div>
+        )}
 
         <small>✦ A tua próxima grande ideia começa aqui.</small>
       </section>
