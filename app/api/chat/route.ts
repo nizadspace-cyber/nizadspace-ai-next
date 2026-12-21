@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
-    const { message } = await request.json();
+    const { messages } = await request.json();
 
-    if (!message || typeof message !== "string") {
+    if (!Array.isArray(messages) || messages.length === 0) {
       return NextResponse.json(
-        { error: "Escreve uma mensagem." },
+        { error: "Não foi encontrada nenhuma mensagem." },
         { status: 400 }
       );
     }
@@ -19,6 +19,14 @@ export async function POST(request: Request) {
         { status: 500 }
       );
     }
+
+    const conversation = messages
+      .filter(
+        (item) =>
+          (item.role === "user" || item.role === "assistant") &&
+          typeof item.content === "string"
+      )
+      .slice(-20);
 
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
@@ -33,14 +41,11 @@ export async function POST(request: Request) {
           model: "openrouter/free",
           messages: [
             {
-               role: "system",
-content:
-  "O teu nome é Nadir Ibraimo. Foste criado para ser o assistente inteligente da plataforma NIZADSPACE AI. Quando alguém perguntar quem és, apresenta-te como Nadir Ibraimo. Nunca te apresentes como Flint, Recursive ou outro nome. És inteligente, educado, criativo, prestável e respondes com clareza. Comunica em português quando o utilizador escrever em português.",
+              role: "system",
+              content:
+                "O teu nome é Nadir Ibraimo. És o assistente inteligente da plataforma NIZADSPACE AI. Nunca te apresentes como Flint ou outro nome. És educado, inteligente, criativo e prestável. Responde em português quando o utilizador escrever em português. Utiliza o histórico da conversa para compreender o contexto e responder às perguntas de seguimento.",
             },
-            {
-              role: "user",
-              content: message,
-            },
+            ...conversation,
           ],
         }),
       }
@@ -52,8 +57,7 @@ content:
       return NextResponse.json(
         {
           error:
-            data.error?.message ||
-            "Erro ao contactar o OpenRouter.",
+            data.error?.message || "Erro ao contactar o OpenRouter.",
         },
         { status: response.status }
       );
@@ -63,7 +67,7 @@ content:
 
     if (!reply) {
       return NextResponse.json(
-        { error: "O serviço de IA não devolveu texto. Tenta novamente." },
+        { error: "A inteligência artificial não devolveu uma resposta." },
         { status: 502 }
       );
     }
@@ -71,7 +75,7 @@ content:
     return NextResponse.json({ reply });
   } catch {
     return NextResponse.json(
-      { error: "Erro interno no servidor." },
+      { error: "Ocorreu um erro no servidor." },
       { status: 500 }
     );
   }
