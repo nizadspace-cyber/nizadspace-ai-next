@@ -43,6 +43,27 @@ export default function Home() {
   const activeChat = chats.find((chat) => chat.id === activeChatId);
   const messages = activeChat?.messages ?? [];
 
+  function resizeComposer() {
+    const textarea = inputRef.current;
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+
+    const maxHeight = 180;
+    const newHeight = Math.min(textarea.scrollHeight, maxHeight);
+
+    textarea.style.height = `${newHeight}px`;
+    textarea.style.overflowY =
+      textarea.scrollHeight > maxHeight ? "auto" : "hidden";
+  }
+
+  function resetComposer() {
+    if (!inputRef.current) return;
+
+    inputRef.current.style.height = "25px";
+    inputRef.current.style.overflowY = "hidden";
+  }
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem("nizadspace-chats");
@@ -78,6 +99,7 @@ export default function Home() {
   function newChat() {
     setActiveChatId(null);
     setPrompt("");
+    resetComposer();
     setError("");
     setShowHistory(false);
     inputRef.current?.focus();
@@ -86,6 +108,7 @@ export default function Home() {
   function openChat(id: string) {
     setActiveChatId(id);
     setPrompt("");
+    resetComposer();
     setError("");
     setShowHistory(false);
   }
@@ -162,6 +185,7 @@ export default function Home() {
 
     setActiveChatId(chatId);
     setPrompt("");
+    resetComposer();
     setError("");
     setLoading(true);
 
@@ -282,7 +306,7 @@ export default function Home() {
         },
       ];
 
-       await updateAutomaticMemory(completedConversation);
+      await updateAutomaticMemory(completedConversation);
 
     } catch (err) {
       setError(
@@ -441,7 +465,10 @@ export default function Home() {
           <textarea
             ref={inputRef}
             value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
+            onChange={(e) => {
+              setPrompt(e.target.value);
+              resizeComposer();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -451,6 +478,11 @@ export default function Home() {
             placeholder="Envia uma mensagem..."
             rows={1}
             aria-label="Escreve a tua mensagem"
+            style={{
+              overflowY: "hidden",
+              minHeight: "25px",
+              maxHeight: "180px",
+            }}
           />
 
           <button
