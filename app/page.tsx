@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -12,6 +13,11 @@ import {
   Zap,
   Shield,
 } from "lucide-react";
+
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
 
 const features = [
   {
@@ -48,7 +54,7 @@ const features = [
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
-  const [reply, setReply] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -59,9 +65,15 @@ export default function Home() {
 
     if (!message || loading) return;
 
-    setLoading(true);
+    const updatedMessages: ChatMessage[] = [
+      ...messages,
+      { role: "user", content: message },
+    ];
+
+    setMessages(updatedMessages);
+    setPrompt("");
     setError("");
-    setReply("");
+    setLoading(true);
 
     try {
       const response = await fetch("/api/chat", {
@@ -69,7 +81,9 @@ export default function Home() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({
+          messages: updatedMessages.slice(-20),
+        }),
       });
 
       const data = await response.json();
@@ -80,8 +94,15 @@ export default function Home() {
         );
       }
 
-      setReply(data.reply || "A IA não devolveu texto nesta resposta.");
-      setPrompt("");
+      const assistantMessage: ChatMessage = {
+        role: "assistant",
+        content: data.reply,
+      };
+
+      setMessages((current) => [
+        ...current,
+        assistantMessage,
+      ]);
     } catch (err) {
       setError(
         err instanceof Error
@@ -135,14 +156,59 @@ export default function Home() {
             aria-label="Escreve a tua pergunta"
           />
 
-          <button type="submit" aria-label="Enviar pergunta" disabled={loading}>
+          <button
+            type="submit"
+            aria-label="Enviar pergunta"
+            disabled={loading}
+          >
             {loading ? "..." : <ArrowUp size={22} />}
           </button>
         </form>
 
+        {messages.length > 0 && (
+          <div style={{ marginTop: "25px", textAlign: "left" }}>
+            {messages.map((item, index) => (
+              <div
+                key={index}
+                style={{
+                  marginBottom: "15px",
+                  padding: "18px",
+                  borderRadius: "14px",
+                  background:
+                    item.role === "assistant"
+                      ? "rgba(130, 70, 255, 0.12)"
+                      : "rgba(255, 255, 255, 0.05)",
+                  border: "1px solid rgba(160, 100, 255, 0.3)",
+                  color: "#ffffff",
+                  lineHeight: "1.7",
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                <strong
+                  style={{
+                    color:
+                      item.role === "assistant"
+                        ? "#c5a2ff"
+                        : "#ffffff",
+                  }}
+                >
+                  {item.role === "assistant"
+                    ? "NADIR IBRAIMO"
+                    : "TU"}
+                </strong>
+
+                <p style={{ marginTop: "10px" }}>
+                  {item.content}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
         {loading && (
           <p style={{ marginTop: "15px" }}>
-            NIZADSPACE AI está a preparar a resposta...
+            Nadir Ibraimo está a preparar a resposta...
           </p>
         )}
 
@@ -153,35 +219,11 @@ export default function Home() {
               padding: "15px",
               borderRadius: "12px",
               background: "rgba(255, 0, 70, 0.12)",
-              border: "1px solid rgba(255, 0, 70, 0.4)",
               color: "#ff8da8",
               textAlign: "left",
-              whiteSpace: "pre-wrap",
             }}
           >
             {error}
-          </div>
-        )}
-
-        {reply && (
-          <div
-            style={{
-              marginTop: "25px",
-              padding: "20px",
-              borderRadius: "14px",
-              background: "rgba(130, 70, 255, 0.12)",
-              border: "1px solid rgba(160, 100, 255, 0.4)",
-              color: "#ffffff",
-              textAlign: "left",
-              lineHeight: "1.7",
-              whiteSpace: "pre-wrap",
-              overflowWrap: "anywhere",
-            }}
-          >
-            <strong style={{ color: "#c5a2ff" }}>
-              NIZADSPACE AI
-            </strong>
-            <p style={{ marginTop: "10px" }}>{reply}</p>
           </div>
         )}
 
