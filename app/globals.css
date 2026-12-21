@@ -7,18 +7,18 @@
 
 :root {
   color-scheme: dark;
-  --background: #000000;
-  --surface: #171717;
-  --text: #ffffff;
-  --muted: #a0a0a0;
+  --background: #000;
+  --surface: #111;
+  --text: #fff;
+  --muted: #999;
   --border: #303030;
 }
 
 html,
 body {
   min-height: 100%;
-  background: #000000;
-  color: #ffffff;
+  background: #000;
+  color: #fff;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -27,7 +27,8 @@ body {
 }
 
 button,
-textarea {
+textarea,
+input {
   font: inherit;
 }
 
@@ -43,6 +44,8 @@ button {
   overflow: hidden;
   background: #000;
 }
+
+/* CABEÇALHO */
 
 .chat-header {
   height: 58px;
@@ -103,10 +106,7 @@ button {
   font-size: 12px;
 }
 
-.new-chat:hover,
-.sidebar-new-chat:hover {
-  background: #252525;
-}
+/* ESTRUTURA */
 
 .app-layout {
   flex: 1;
@@ -114,6 +114,8 @@ button {
   display: flex;
   overflow: hidden;
 }
+
+/* HISTÓRICO */
 
 .sidebar {
   width: 255px;
@@ -155,6 +157,10 @@ button {
   background: #171717;
   color: #fff;
   font-size: 12px;
+}
+
+.sidebar-new-chat:hover {
+  background: #252525;
 }
 
 .history-list {
@@ -222,12 +228,7 @@ button {
   color: #999;
 }
 
-.delete-chat:hover {
-  background: #333;
-  color: #fff;
-}
-
-/* Área da conversa */
+/* CONVERSA */
 
 .chat-area {
   flex: 1;
@@ -235,7 +236,7 @@ button {
   max-width: 820px;
   width: 100%;
   margin: 0 auto;
-  padding: 25px 24px 150px;
+  padding: 25px 24px 155px;
   overflow-y: auto;
   scroll-behavior: smooth;
   background: #000;
@@ -277,7 +278,7 @@ button {
   line-height: 1.6;
 }
 
-/* Mensagens */
+/* MENSAGENS */
 
 .messages {
   display: flex;
@@ -339,7 +340,7 @@ button {
   overflow-wrap: anywhere;
 }
 
-/* Markdown */
+/* MARKDOWN */
 
 .markdown-content {
   font-size: 14px;
@@ -461,7 +462,7 @@ button {
   text-align: left;
 }
 
-/* Carregamento */
+/* INDICADOR DE RESPOSTA */
 
 .typing {
   display: flex;
@@ -495,11 +496,11 @@ button {
   }
 }
 
-/* Campo de mensagens */
+/* CAMPO DE MENSAGEM */
 
 .composer-area {
   position: fixed;
-  bottom: 0;
+  bottom: 68px;
   left: 0;
   width: 100%;
   padding: 14px 20px 10px;
@@ -532,7 +533,7 @@ button {
 
 .composer textarea {
   flex: 1;
-  max-height: 180px;
+  max-height: 40dvh;
   min-height: 25px;
   resize: none;
   border: none;
@@ -586,7 +587,206 @@ button {
   font-size: 12px;
 }
 
-/* Telemóveis */
+/* MENU INFERIOR */
+
+.bottom-nav {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 68px;
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  background: #080808;
+  border-top: 1px solid #292929;
+  z-index: 1000;
+  padding: 5px 8px env(safe-area-inset-bottom, 5px);
+}
+
+.bottom-nav button {
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: #999;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.bottom-nav button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.bottom-nav button.active {
+  color: #fff;
+}
+
+.bottom-nav button:active {
+  opacity: 0.7;
+}
+
+/* PERFIL */
+
+.profile-page {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 15px 0 100px;
+  color: #fff;
+}
+
+.profile-heading h1 {
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+
+.profile-heading p,
+.profile-subtitle,
+.profile-note {
+  color: #999;
+  font-size: 13px;
+}
+
+.profile-card,
+.profile-settings {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid #292929;
+  border-radius: 16px;
+  background: #101010;
+}
+
+.profile-card {
+  text-align: center;
+}
+
+.profile-photo-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 15px;
+}
+
+.profile-photo-wrap img,
+.profile-initial {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #292929;
+  color: #fff;
+  font-size: 32px;
+}
+
+.photo-edit-button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #444;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+}
+
+.profile-card h2 {
+  font-size: 19px;
+  margin: 8px 0;
+}
+
+.profile-edit-button,
+.profile-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 10px 15px;
+  border: 1px solid #444;
+  border-radius: 9px;
+  background: #222;
+  color: #fff;
+}
+
+.profile-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.profile-edit input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: #080808;
+  color: #fff;
+}
+
+.profile-save {
+  background: #fff;
+  color: #000;
+}
+
+.profile-settings h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #292929;
+}
+
+.settings-row div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.settings-row strong {
+  font-size: 13px;
+}
+
+.settings-row span {
+  color: #999;
+  font-size: 11px;
+}
+
+.settings-row .settings-status {
+  color: #fff;
+  white-space: nowrap;
+}
+
+.profile-note {
+  margin-top: 15px;
+  text-align: center;
+}
+
+/* TABLETS E TELEMÓVEIS */
 
 @media (max-width: 600px) {
   .chat-header {
@@ -629,7 +829,7 @@ button {
   }
 
   .chat-area {
-    padding: 20px 15px 145px;
+    padding: 20px 15px 150px;
   }
 
   .welcome {
@@ -642,5 +842,13 @@ button {
 
   .composer-area {
     padding: 10px 12px 9px;
+  }
+
+  .bottom-nav {
+    height: 68px;
+  }
+
+  .profile-page {
+    padding: 12px 0 90px;
   }
 }
