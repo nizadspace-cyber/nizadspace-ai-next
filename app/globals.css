@@ -50,6 +50,7 @@ button {
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
   background: #ffffff;
+  flex-shrink: 0;
 }
 
 .brand {
@@ -188,6 +189,117 @@ button {
   overflow-wrap: anywhere;
 }
 
+/* Formatação Markdown */
+
+.markdown-content p {
+  margin: 0 0 14px;
+  line-height: 1.75;
+}
+
+.markdown-content p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+  margin: 22px 0 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #202123;
+}
+
+.markdown-content h1 {
+  font-size: 21px;
+}
+
+.markdown-content h2 {
+  font-size: 18px;
+}
+
+.markdown-content h3 {
+  font-size: 16px;
+}
+
+.markdown-content strong {
+  font-weight: 700;
+  color: #171717;
+}
+
+.markdown-content em {
+  font-style: italic;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  margin: 10px 0 16px;
+  padding-left: 25px;
+}
+
+.markdown-content li {
+  margin: 7px 0;
+  padding-left: 3px;
+  line-height: 1.7;
+}
+
+.markdown-content blockquote {
+  margin: 14px 0;
+  padding: 10px 14px;
+  border-left: 3px solid #bdbdbd;
+  background: #f7f7f7;
+  color: #555555;
+}
+
+.markdown-content code {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #f1f1f1;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.markdown-content pre {
+  margin: 14px 0;
+  padding: 14px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: #f4f4f4;
+}
+
+.markdown-content pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.markdown-content a {
+  color: #2563eb;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.markdown-content hr {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid #e5e5e5;
+}
+
+.markdown-content table {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown-content th,
+.markdown-content td {
+  padding: 9px;
+  border: 1px solid #e5e5e5;
+  text-align: left;
+}
+
+/* Animação de carregamento */
+
 .typing {
   display: flex;
   align-items: center;
@@ -215,10 +327,13 @@ button {
   from {
     opacity: 0.3;
   }
+
   to {
     opacity: 1;
   }
 }
+
+/* Campo de mensagens */
 
 .composer-area {
   position: fixed;
@@ -231,6 +346,7 @@ button {
     #ffffff 80%,
     rgba(255, 255, 255, 0.9)
   );
+  z-index: 10;
 }
 
 .composer {
@@ -303,6 +419,8 @@ button {
   color: #c62828;
   font-size: 12px;
 }
+
+/* Telemóveis */
 
 @media (max-width: 600px) {
   .chat-header {
