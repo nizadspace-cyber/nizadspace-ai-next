@@ -1,3 +1,4 @@
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -238,14 +239,10 @@ button {
   text-align: center;
 }
 
-/* FOTOGRAFIA NA TELA INICIAL */
-
 .welcome-robot {
   width: 230px;
   height: 230px;
-  object-fit: cover;
-  object-position: center 25%;
-  border-radius: 50%;
+  object-fit: contain;
   margin-bottom: 18px;
   animation: robotFloat 3s ease-in-out infinite;
   filter: drop-shadow(0 0 18px #ffffff18);
