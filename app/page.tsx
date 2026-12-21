@@ -98,6 +98,36 @@ export default function Home() {
     }
   }
 
+  async function updateAutomaticMemory(conversation: ChatMessage[]) {
+    try {
+      const currentMemory =
+        localStorage.getItem("nizadspace-memory") || "";
+
+      const response = await fetch("/api/memory", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          messages: conversation.slice(-10),
+          memory: currentMemory,
+        }),
+      });
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      if (typeof data.memory !== "string") return;
+
+      localStorage.setItem("nizadspace-memory", data.memory);
+      setMemory(data.memory);
+    } catch {
+      // Uma falha na memória não deve interromper a conversa.
+      console.error("Não foi possível atualizar a memória automática.");
+    }
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -244,6 +274,18 @@ export default function Home() {
           "A inteligência artificial não devolveu uma resposta."
         );
       }
+
+      // Atualiza a memória em segundo plano, sem atrasar a resposta.
+      const completedConversation: ChatMessage[] = [
+        ...updatedMessages,
+        {
+          role: "assistant",
+          content: streamedReply,
+        },
+      ];
+
+      void updateAutomaticMemory(completedConversation);
+
     } catch (err) {
       setError(
         err instanceof Error
