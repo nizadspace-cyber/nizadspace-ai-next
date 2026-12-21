@@ -8,11 +8,17 @@ import {
   ArrowUp,
   BrainCircuit,
   Plus,
-  Sparkles,
   MessageSquare,
   Trash2,
   Menu,
   X,
+  Home,
+  History,
+  UserRound,
+  Camera,
+  Settings,
+  Pencil,
+  Save,
 } from "lucide-react";
 
 type ChatMessage = {
@@ -27,7 +33,7 @@ type ChatSession = {
   updatedAt: number;
 };
 
-export default function Home() {
+export default function HomePage() {
   const [prompt, setPrompt] = useState("");
   const [chats, setChats] = useState<ChatSession[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
@@ -36,9 +42,14 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [memory, setMemory] = useState("");
+  const [activeTab, setActiveTab] = useState<"home" | "profile">("home");
+  const [profileName, setProfileName] = useState("Utilizador");
+  const [profilePhoto, setProfilePhoto] = useState("");
+  const [editingProfile, setEditingProfile] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
 
   const activeChat = chats.find((chat) => chat.id === activeChatId);
   const messages = activeChat?.messages ?? [];
@@ -48,18 +59,14 @@ export default function Home() {
     if (!textarea) return;
 
     textarea.style.height = "auto";
-
-    const maxHeight = 180;
-    const newHeight = Math.min(textarea.scrollHeight, maxHeight);
-
-    textarea.style.height = `${newHeight}px`;
+    const maxHeight = window.innerHeight * 0.4;
+    textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
     textarea.style.overflowY =
       textarea.scrollHeight > maxHeight ? "auto" : "hidden";
   }
 
   function resetComposer() {
     if (!inputRef.current) return;
-
     inputRef.current.style.height = "25px";
     inputRef.current.style.overflowY = "hidden";
   }
@@ -67,7 +74,6 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("nizadspace-chats");
-
       if (saved) {
         const data = JSON.parse(saved);
         if (Array.isArray(data)) setChats(data);
@@ -75,6 +81,9 @@ export default function Home() {
 
       const savedMemory = localStorage.getItem("nizadspace-memory");
       if (savedMemory) setMemory(savedMemory);
+
+      setProfileName(localStorage.getItem("nizadspace-profile-name") || "Utilizador");
+      setProfilePhoto(localStorage.getItem("nizadspace-profile-photo") || "");
     } catch {
       console.error("Não foi possível carregar os dados.");
     }
@@ -83,10 +92,9 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (ready) {
-      localStorage.setItem("nizadspace-chats", JSON.stringify(chats));
-      localStorage.setItem("nizadspace-memory", memory);
-    }
+    if (!ready) return;
+    localStorage.setItem("nizadspace-chats", JSON.stringify(chats));
+    localStorage.setItem("nizadspace-memory", memory);
   }, [chats, memory, ready]);
 
   useEffect(() => {
@@ -97,6 +105,7 @@ export default function Home() {
   }, [messages, loading]);
 
   function newChat() {
+    setActiveTab("home");
     setActiveChatId(null);
     setPrompt("");
     resetComposer();
@@ -105,7 +114,19 @@ export default function Home() {
     inputRef.current?.focus();
   }
 
+  function goHome() {
+    setActiveTab("home");
+    setShowHistory(false);
+  }
+
+  function openProfile() {
+    setActiveTab("profile");
+    setShowHistory(false);
+    setError("");
+  }
+
   function openChat(id: string) {
+    setActiveTab("home");
     setActiveChatId(id);
     setPrompt("");
     resetComposer();
@@ -115,22 +136,39 @@ export default function Home() {
 
   function deleteChat(id: string) {
     setChats((current) => current.filter((chat) => chat.id !== id));
+    if (activeChatId === id) setActiveChatId(null);
+  }
 
-    if (activeChatId === id) {
-      setActiveChatId(null);
-    }
+  function saveProfile() {
+    const cleanName = profileName.trim() || "Utilizador";
+    setProfileName(cleanName);
+    localStorage.setItem("nizadspace-profile-name", cleanName);
+    localStorage.setItem("nizadspace-profile-photo", profilePhoto);
+    setEditingProfile(false);
+  }
+
+  function changePhoto(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setProfilePhoto(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   }
 
   async function updateAutomaticMemory(conversation: ChatMessage[]) {
     try {
-      const currentMemory =
-        localStorage.getItem("nizadspace-memory") || "";
+      const currentMemory = localStorage.getItem("nizadspace-memory") || "";
 
       const response = await fetch("/api/memory", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: conversation.slice(-10),
           memory: currentMemory,
@@ -140,7 +178,6 @@ export default function Home() {
       if (!response.ok) return;
 
       const data = await response.json();
-
       if (typeof data.memory !== "string") return;
 
       localStorage.setItem("nizadspace-memory", data.memory);
@@ -173,17 +210,13 @@ export default function Home() {
 
     setChats((current) => {
       const exists = current.some((chat) => chat.id === chatId);
-
-      if (exists) {
-        return current.map((chat) =>
-          chat.id === chatId ? updatedChat : chat
-        );
-      }
-
-      return [updatedChat, ...current];
+      return exists
+        ? current.map((chat) => chat.id === chatId ? updatedChat : chat)
+        : [updatedChat, ...current];
     });
 
     setActiveChatId(chatId);
+    setActiveTab("home");
     setPrompt("");
     resetComposer();
     setError("");
@@ -192,9 +225,7 @@ export default function Home() {
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: updatedMessages.slice(-10),
           memory: localStorage.getItem("nizadspace-memory") || "",
@@ -203,9 +234,7 @@ export default function Home() {
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(
-          data.error || "Não foi possível obter uma resposta."
-        );
+        throw new Error(data.error || "Não foi possível obter uma resposta.");
       }
 
       if (!response.body) {
@@ -214,7 +243,6 @@ export default function Home() {
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
-
       let buffer = "";
       let streamedReply = "";
 
@@ -240,32 +268,22 @@ export default function Home() {
               });
             }
 
-            return {
-              ...chat,
-              messages: chatMessages,
-              updatedAt: Date.now(),
-            };
+            return { ...chat, messages: chatMessages, updatedAt: Date.now() };
           })
         );
       }
 
       function processLine(line: string) {
         const trimmed = line.trim();
-
         if (!trimmed.startsWith("data:")) return;
 
         const payload = trimmed.slice(5).trim();
-
         if (!payload || payload === "[DONE]") return;
 
         const data = JSON.parse(payload);
-
-        if (data.error?.message) {
-          throw new Error(data.error.message);
-        }
+        if (data.error?.message) throw new Error(data.error.message);
 
         const chunk = data.choices?.[0]?.delta?.content;
-
         if (typeof chunk === "string" && chunk.length > 0) {
           addStreamedText(chunk);
         }
@@ -273,46 +291,29 @@ export default function Home() {
 
       while (true) {
         const { value, done } = await reader.read();
-
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
 
-        for (const line of lines) {
-          processLine(line);
-        }
+        for (const line of lines) processLine(line);
       }
 
       buffer += decoder.decode();
-
-      if (buffer.trim()) {
-        processLine(buffer);
-      }
+      if (buffer.trim()) processLine(buffer);
 
       if (!streamedReply) {
-        throw new Error(
-          "A inteligência artificial não devolveu uma resposta."
-        );
+        throw new Error("A inteligência artificial não devolveu uma resposta.");
       }
 
-      const completedConversation: ChatMessage[] = [
+      await updateAutomaticMemory([
         ...updatedMessages,
-        {
-          role: "assistant",
-          content: streamedReply,
-        },
-      ];
-
-      await updateAutomaticMemory(completedConversation);
-
+        { role: "assistant", content: streamedReply },
+      ]);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Ocorreu um erro. Tenta novamente."
+        err instanceof Error ? err.message : "Ocorreu um erro. Tenta novamente."
       );
     } finally {
       setLoading(false);
@@ -333,15 +334,10 @@ export default function Home() {
 
         <div className="brand">
           <BrainCircuit size={23} />
-          <span>
-            NIZADSPACE <strong>AI</strong>
-          </span>
+          <span>NIZADSPACE <strong>AI</strong></span>
         </div>
 
-        <button className="new-chat" onClick={newChat}>
-          <Plus size={17} />
-          <span>Nova conversa</span>
-        </button>
+        <div className="header-spacer" />
       </header>
 
       <div className="app-layout">
@@ -391,14 +387,106 @@ export default function Home() {
         </aside>
 
         <section className="chat-area">
-          {messages.length === 0 ? (
-            <div className="welcome">
-              <div className="welcome-icon">
-                <Sparkles size={25} />
+          {activeTab === "profile" ? (
+            <div className="profile-page">
+              <div className="profile-heading">
+                <h1>O teu perfil</h1>
+                <p>Gere as tuas informações e preferências.</p>
               </div>
 
-              <h1>Como posso ajudar?</h1>
+              <div className="profile-card">
+                <div className="profile-photo-wrap">
+                  {profilePhoto ? (
+                    <img src={profilePhoto} alt="Fotografia de perfil" />
+                  ) : (
+                    <div className="profile-initial">
+                      {profileName.charAt(0).toUpperCase()}
+                    </div>
+                  )}
 
+                  <button
+                    className="photo-edit-button"
+                    onClick={() => photoRef.current?.click()}
+                    aria-label="Alterar fotografia"
+                  >
+                    <Camera size={16} />
+                  </button>
+
+                  <input
+                    ref={photoRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={changePhoto}
+                  />
+                </div>
+
+                {editingProfile ? (
+                  <div className="profile-edit">
+                    <label htmlFor="profile-name">Nome</label>
+                    <input
+                      id="profile-name"
+                      value={profileName}
+                      onChange={(e) => setProfileName(e.target.value)}
+                      placeholder="Escreve o teu nome"
+                    />
+                    <button className="profile-save" onClick={saveProfile}>
+                      <Save size={16} />
+                      Guardar alterações
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <h2>{profileName}</h2>
+                    <p className="profile-subtitle">Conta NIZADSPACE AI</p>
+                    <button
+                      className="profile-edit-button"
+                      onClick={() => setEditingProfile(true)}
+                    >
+                      <Pencil size={15} />
+                      Editar perfil
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <div className="profile-settings">
+                <h3><Settings size={18} /> Configurações</h3>
+                <div className="settings-row">
+                  <div>
+                    <strong>Preferências da aplicação</strong>
+                    <span>Interface escura e experiência de utilização.</span>
+                  </div>
+                  <span className="settings-status">Escuro</span>
+                </div>
+                <div className="settings-row">
+                  <div>
+                    <strong>Memória inteligente</strong>
+                    <span>Contexto guardado neste dispositivo.</span>
+                  </div>
+                  <span className="settings-status">
+                    {memory ? "Ativa" : "Disponível"}
+                  </span>
+                </div>
+                <div className="settings-row">
+                  <div>
+                    <strong>Conversas guardadas</strong>
+                    <span>Histórico disponível neste dispositivo.</span>
+                  </div>
+                  <span className="settings-status">{chats.length}</span>
+                </div>
+              </div>
+
+              <p className="profile-note">
+                As informações deste perfil são guardadas neste dispositivo.
+              </p>
+            </div>
+          ) : messages.length === 0 ? (
+            <div className="welcome">
+              <div className="welcome-icon">
+                <BrainCircuit size={25} />
+              </div>
+              <h1>Como posso ajudar?</h1>
               <p>
                 Sou Nadir Ibraimo. Estou aqui para conversar,
                 aprender e transformar as tuas ideias.
@@ -407,10 +495,7 @@ export default function Home() {
           ) : (
             <div className="messages">
               {messages.map((item, index) => (
-                <div
-                  key={index}
-                  className={`message-row ${item.role}`}
-                >
+                <div key={index} className={`message-row ${item.role}`}>
                   {item.role === "assistant" && (
                     <div className="assistant-avatar">
                       <BrainCircuit size={17} />
@@ -419,86 +504,112 @@ export default function Home() {
 
                   <div className="message-content">
                     {item.role === "assistant" && (
-                      <span className="message-name">
-                        Nadir Ibraimo
-                      </span>
+                      <span className="message-name">Nadir Ibraimo</span>
                     )}
-
                     <div className="message-text markdown-content">
                       {item.role === "assistant" ? (
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                           {item.content}
                         </ReactMarkdown>
-                      ) : (
-                        item.content
-                      )}
+                      ) : item.content}
                     </div>
                   </div>
                 </div>
               ))}
 
-              {loading &&
-                messages[messages.length - 1]?.role !== "assistant" && (
-                  <div className="message-row assistant">
-                    <div className="assistant-avatar">
-                      <BrainCircuit size={17} />
-                    </div>
-
-                    <div className="typing">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
+              {loading && messages[messages.length - 1]?.role !== "assistant" && (
+                <div className="message-row assistant">
+                  <div className="assistant-avatar">
+                    <BrainCircuit size={17} />
                   </div>
-                )}
-
+                  <div className="typing">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+              )}
               <div ref={bottomRef} />
             </div>
           )}
         </section>
       </div>
 
-      <footer className="composer-area">
-        {error && <div className="error-message">{error}</div>}
+      {activeTab === "home" && (
+        <footer className="composer-area">
+          {error && <div className="error-message">{error}</div>}
 
-        <form className="composer" onSubmit={handleSubmit}>
-          <textarea
-            ref={inputRef}
-            value={prompt}
-            onChange={(e) => {
-              setPrompt(e.target.value);
-              resizeComposer();
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }
-            }}
-            placeholder="Envia uma mensagem..."
-            rows={1}
-            aria-label="Escreve a tua mensagem"
-            style={{
-              overflowY: "hidden",
-              minHeight: "25px",
-              maxHeight: "180px",
-            }}
-          />
+          <form className="composer" onSubmit={handleSubmit}>
+            <textarea
+              ref={inputRef}
+              value={prompt}
+              onChange={(e) => {
+                setPrompt(e.target.value);
+                resizeComposer();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
+              placeholder="Envia uma mensagem..."
+              rows={1}
+              aria-label="Escreve a tua mensagem"
+              style={{
+                overflowY: "hidden",
+                minHeight: "25px",
+                maxHeight: "40dvh",
+              }}
+            />
 
-          <button
-            className="send-button"
-            type="submit"
-            disabled={loading || !prompt.trim()}
-            aria-label="Enviar mensagem"
-          >
-            <ArrowUp size={19} />
-          </button>
-        </form>
+            <button
+              className="send-button"
+              type="submit"
+              disabled={loading || !prompt.trim()}
+              aria-label="Enviar mensagem"
+            >
+              <ArrowUp size={19} />
+            </button>
+          </form>
 
-        <p className="disclaimer">
-          Nadir Ibraimo pode cometer erros. Verifica informações importantes.
-        </p>
-      </footer>
+          <p className="disclaimer">
+            Nadir Ibraimo pode cometer erros. Verifica informações importantes.
+          </p>
+        </footer>
+      )}
+
+      <nav className="bottom-nav">
+        <button
+          className={activeTab === "home" ? "active" : ""}
+          onClick={goHome}
+        >
+          <Home size={21} />
+          <span>Início</span>
+        </button>
+
+        <button
+          className={showHistory ? "active" : ""}
+          onClick={() => {
+            setActiveTab("home");
+            setShowHistory(!showHistory);
+          }}
+        >
+          <History size={21} />
+          <span>Histórico</span>
+        </button>
+
+        <button onClick={newChat}>
+          <Plus size={22} />
+          <span>New</span>
+        </button>
+
+        <button
+          className={activeTab === "profile" ? "active" : ""}
+          onClick={openProfile}
+        >
+          <UserRound size={21} />
+          <span>Perfil</span>
+        </button>
+      </nav>
     </main>
   );
 }
