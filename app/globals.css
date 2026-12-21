@@ -78,6 +78,10 @@ button {
   font-weight: 800;
 }
 
+.header-spacer {
+  flex: 1;
+}
+
 .history-toggle {
   width: 36px;
   height: 36px;
@@ -103,18 +107,46 @@ button {
   overflow: hidden;
 }
 
-/* HISTÓRICO */
+/* MENU LATERAL */
 
 .sidebar {
-  width: 255px;
-  min-width: 255px;
+  width: 245px;
+  min-width: 245px;
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 18px 12px;
-  border-right: 1px solid #303030;
-  background: #101010;
+  padding: 20px 13px;
+  border-right: 1px solid #292929;
+  background: #090909;
   overflow-y: auto;
+}
+
+.desktop-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 27px;
+}
+
+.desktop-nav button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #aaa;
+  text-align: left;
+  font-size: 14px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.desktop-nav button:hover,
+.desktop-nav button.selected {
+  background: #252525;
+  color: #fff;
 }
 
 .sidebar-heading {
@@ -216,12 +248,11 @@ button {
   color: #999;
 }
 
-/* CONVERSA */
+/* ÁREA PRINCIPAL */
 
 .chat-area {
   flex: 1;
   min-width: 0;
-  max-width: 820px;
   width: 100%;
   margin: 0 auto;
   padding: 25px 24px 155px;
@@ -272,6 +303,71 @@ button {
   color: #999;
   font-size: 13px;
   line-height: 1.6;
+}
+
+/* HISTÓRICO EM PÁGINA */
+
+.desktop-history-page {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 25px 0;
+}
+
+.desktop-history-page h1 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.desktop-history-page > p {
+  color: #999;
+  margin-bottom: 22px;
+}
+
+.desktop-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.desktop-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px;
+  border-bottom: 1px solid #292929;
+}
+
+.desktop-history-open,
+.desktop-history-delete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  color: #eee;
+  cursor: pointer;
+}
+
+.desktop-history-open {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.desktop-history-open span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desktop-history-delete {
+  padding: 7px;
+  color: #999;
+}
+
+.desktop-history-item button:hover {
+  color: #fff;
 }
 
 /* MENSAGENS */
@@ -665,40 +761,17 @@ button {
   text-align: center;
 }
 
-.profile-photo-wrap {
-  position: relative;
+.profile-initial {
   width: 90px;
   height: 90px;
   margin: 0 auto 15px;
-}
-
-.profile-photo-wrap img,
-.profile-initial {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.profile-initial {
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
   background: #292929;
   color: #fff;
   font-size: 32px;
-}
-
-.photo-edit-button {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 30px;
-  height: 30px;
-  border: 1px solid #444;
-  border-radius: 50%;
-  background: #fff;
-  color: #000;
 }
 
 .profile-card h2 {
@@ -783,6 +856,38 @@ button {
   text-align: center;
 }
 
+/* COMPUTADOR */
+
+@media (min-width: 601px) {
+  .sidebar {
+    width: 245px;
+    min-width: 245px;
+  }
+
+  .history-toggle {
+    display: none;
+  }
+
+  .bottom-nav {
+    display: none !important;
+  }
+
+  .chat-area {
+    padding: 25px 35px 130px;
+  }
+
+  .composer-area {
+    bottom: 0;
+    left: 245px;
+    width: calc(100% - 245px);
+    padding: 14px 25px 12px;
+  }
+
+  .profile-page {
+    padding-bottom: 40px;
+  }
+}
+
 /* TABLETS E TELEMÓVEIS */
 
 @media (max-width: 600px) {
@@ -807,11 +912,15 @@ button {
     display: none;
   }
 
+  .desktop-nav {
+    display: none;
+  }
+
   .sidebar.mobile-open {
     display: flex;
     position: fixed;
     top: 54px;
-    bottom: 0;
+    bottom: 68px;
     left: 0;
     width: min(285px, 82vw);
     height: auto;
@@ -838,6 +947,7 @@ button {
   }
 
   .composer-area {
+    bottom: 68px;
     padding: 10px 12px 9px;
   }
 
@@ -847,5 +957,9 @@ button {
 
   .profile-page {
     padding: 12px 0 90px;
+  }
+
+  .desktop-history-page {
+    padding: 12px 0;
   }
 }
