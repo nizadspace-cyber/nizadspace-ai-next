@@ -41,7 +41,7 @@ button {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #ffffff;
+  background: #fff;
 }
 
 .chat-header {
@@ -52,7 +52,7 @@ button {
   justify-content: space-between;
   gap: 12px;
   border-bottom: 1px solid var(--border);
-  background: #ffffff;
+  background: #fff;
   flex-shrink: 0;
   z-index: 5;
 }
@@ -67,7 +67,7 @@ button {
 }
 
 .brand svg {
-  color: #333333;
+  color: #333;
 }
 
 .brand strong {
@@ -83,7 +83,7 @@ button {
   border: none;
   border-radius: 9px;
   background: white;
-  color: #333333;
+  color: #333;
 }
 
 .history-toggle:hover {
@@ -98,7 +98,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 9px;
   background: white;
-  color: #333333;
+  color: #333;
   font-size: 12px;
 }
 
@@ -107,16 +107,12 @@ button {
   background: #f5f5f5;
 }
 
-/* Estrutura principal */
-
 .app-layout {
   flex: 1;
   min-height: 0;
   display: flex;
   overflow: hidden;
 }
-
-/* Barra lateral */
 
 .sidebar {
   width: 255px;
@@ -135,13 +131,13 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 3px 8px 14px;
-  color: #555555;
+  color: #555;
   font-size: 12px;
   font-weight: 700;
 }
 
 .history-count {
-  color: #999999;
+  color: #999;
   font-size: 11px;
   font-weight: 400;
 }
@@ -156,7 +152,7 @@ button {
   border: 1px solid #e3e3e3;
   border-radius: 9px;
   background: white;
-  color: #333333;
+  color: #333;
   font-size: 12px;
 }
 
@@ -169,7 +165,7 @@ button {
 
 .empty-history {
   padding: 12px 8px;
-  color: #999999;
+  color: #999;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -184,7 +180,7 @@ button {
 
 .history-item:hover,
 .history-item.selected {
-  background: #eeeeee;
+  background: #eee;
 }
 
 .history-open {
@@ -196,14 +192,14 @@ button {
   padding: 8px 6px;
   border: none;
   background: transparent;
-  color: #444444;
+  color: #444;
   text-align: left;
   font-size: 12px;
 }
 
 .history-open svg {
   flex-shrink: 0;
-  color: #777777;
+  color: #777;
 }
 
 .history-open span {
@@ -222,11 +218,11 @@ button {
   border: none;
   border-radius: 7px;
   background: transparent;
-  color: #999999;
+  color: #999;
 }
 
 .delete-chat:hover {
-  background: #ffffff;
+  background: white;
   color: #d32f2f;
 }
 
@@ -238,7 +234,7 @@ button {
   max-width: 820px;
   width: 100%;
   margin: 0 auto;
-  padding: 30px 24px 170px;
+  padding: 25px 24px 150px;
   overflow-y: auto;
   scroll-behavior: smooth;
 }
@@ -260,7 +256,7 @@ button {
   justify-content: center;
   border: 1px solid var(--border);
   border-radius: 15px;
-  color: #333333;
+  color: #333;
   margin-bottom: 20px;
 }
 
@@ -275,7 +271,7 @@ button {
   margin-top: 12px;
   color: var(--muted);
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 
 /* Mensagens */
@@ -283,7 +279,7 @@ button {
 .messages {
   display: flex;
   flex-direction: column;
-  gap: 27px;
+  gap: 22px;
 }
 
 .message-row {
@@ -309,7 +305,7 @@ button {
   justify-content: center;
   border: 1px solid var(--border);
   border-radius: 50%;
-  color: #333333;
+  color: #333;
 }
 
 .message-content {
@@ -319,32 +315,37 @@ button {
 
 .message-row.user .message-content {
   max-width: 80%;
-  padding: 11px 15px;
+  padding: 10px 14px;
   border-radius: 18px;
   background: #f1f1f1;
 }
 
 .message-name {
   display: block;
-  margin-bottom: 7px;
+  margin-bottom: 5px;
   font-size: 12px;
   font-weight: 700;
-  color: #333333;
+  color: #333;
 }
 
 .message-text {
   font-size: 14px;
-  line-height: 1.75;
+  line-height: 1.65;
   color: #262626;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* Formatação Markdown */
+/* Markdown: espaçamento compacto e natural */
+
+.markdown-content {
+  font-size: 14px;
+  line-height: 1.65;
+}
 
 .markdown-content p {
-  margin: 0 0 14px;
-  line-height: 1.75;
+  margin: 0 0 9px;
+  line-height: 1.65;
 }
 
 .markdown-content p:last-child {
@@ -354,9 +355,9 @@ button {
 .markdown-content h1,
 .markdown-content h2,
 .markdown-content h3 {
-  margin: 22px 0 12px;
+  margin: 16px 0 8px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
   color: #202123;
 }
 
@@ -383,22 +384,26 @@ button {
 
 .markdown-content ul,
 .markdown-content ol {
-  margin: 10px 0 16px;
-  padding-left: 25px;
+  margin: 7px 0 10px;
+  padding-left: 24px;
 }
 
 .markdown-content li {
-  margin: 7px 0;
-  padding-left: 3px;
-  line-height: 1.7;
+  margin: 3px 0;
+  padding-left: 2px;
+  line-height: 1.65;
+}
+
+.markdown-content li p {
+  margin: 0;
 }
 
 .markdown-content blockquote {
-  margin: 14px 0;
-  padding: 10px 14px;
+  margin: 10px 0;
+  padding: 8px 12px;
   border-left: 3px solid #bdbdbd;
   background: #f7f7f7;
-  color: #555555;
+  color: #555;
 }
 
 .markdown-content code {
@@ -410,8 +415,8 @@ button {
 }
 
 .markdown-content pre {
-  margin: 14px 0;
-  padding: 14px;
+  margin: 10px 0;
+  padding: 12px;
   overflow-x: auto;
   border-radius: 10px;
   background: #f4f4f4;
@@ -429,7 +434,7 @@ button {
 }
 
 .markdown-content hr {
-  margin: 18px 0;
+  margin: 13px 0;
   border: 0;
   border-top: 1px solid #e5e5e5;
 }
@@ -437,14 +442,14 @@ button {
 .markdown-content table {
   display: block;
   width: 100%;
-  margin: 14px 0;
+  margin: 10px 0;
   overflow-x: auto;
   border-collapse: collapse;
 }
 
 .markdown-content th,
 .markdown-content td {
-  padding: 9px;
+  padding: 8px;
   border: 1px solid #e5e5e5;
   text-align: left;
 }
@@ -462,7 +467,7 @@ button {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #999999;
+  background: #999;
   animation: pulse 1s infinite alternate;
 }
 
@@ -475,13 +480,8 @@ button {
 }
 
 @keyframes pulse {
-  from {
-    opacity: 0.3;
-  }
-
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0.3; }
+  to { opacity: 1; }
 }
 
 /* Campo de mensagens */
@@ -494,7 +494,7 @@ button {
   padding: 14px 20px 10px;
   background: linear-gradient(
     to top,
-    #ffffff 80%,
+    #fff 80%,
     rgba(255, 255, 255, 0.9)
   );
   z-index: 10;
@@ -516,7 +516,7 @@ button {
 }
 
 .composer:focus-within {
-  border-color: #aaaaaa;
+  border-color: #aaa;
 }
 
 .composer textarea {
@@ -527,14 +527,14 @@ button {
   border: none;
   outline: none;
   background: transparent;
-  color: #222222;
+  color: #222;
   font-size: 14px;
   line-height: 1.5;
   padding: 5px 0;
 }
 
 .composer textarea::placeholder {
-  color: #999999;
+  color: #999;
 }
 
 .send-button {
@@ -546,7 +546,7 @@ button {
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: #222222;
+  background: #222;
   color: white;
 }
 
@@ -559,7 +559,7 @@ button {
   max-width: 760px;
   margin: 8px auto 0;
   text-align: center;
-  color: #999999;
+  color: #999;
   font-size: 10px;
   line-height: 1.4;
 }
@@ -614,7 +614,7 @@ button {
   }
 
   .chat-area {
-    padding: 22px 15px 150px;
+    padding: 20px 15px 145px;
   }
 
   .welcome {
