@@ -35,6 +35,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [memory, setMemory] = useState("");
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -48,12 +49,13 @@ export default function Home() {
 
       if (saved) {
         const data = JSON.parse(saved);
-        if (Array.isArray(data)) {
-          setChats(data);
-        }
+        if (Array.isArray(data)) setChats(data);
       }
+
+      const savedMemory = localStorage.getItem("nizadspace-memory");
+      if (savedMemory) setMemory(savedMemory);
     } catch {
-      console.error("Não foi possível carregar o histórico.");
+      console.error("Não foi possível carregar os dados.");
     }
 
     setReady(true);
@@ -62,8 +64,9 @@ export default function Home() {
   useEffect(() => {
     if (ready) {
       localStorage.setItem("nizadspace-chats", JSON.stringify(chats));
+      localStorage.setItem("nizadspace-memory", memory);
     }
-  }, [chats, ready]);
+  }, [chats, memory, ready]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
@@ -103,6 +106,7 @@ export default function Home() {
 
     const chatId = activeChatId || Date.now().toString();
     const existingChat = chats.find((chat) => chat.id === chatId);
+
     const updatedMessages: ChatMessage[] = [
       ...(existingChat?.messages ?? []),
       { role: "user", content: message },
@@ -140,34 +144,106 @@ export default function Home() {
         },
         body: JSON.stringify({
           messages: updatedMessages.slice(-10),
+          memory: localStorage.getItem("nizadspace-memory") || "",
         }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
+        const data = await response.json();
         throw new Error(
           data.error || "Não foi possível obter uma resposta."
         );
       }
 
-      setChats((current) =>
-        current.map((chat) =>
-          chat.id === chatId
-            ? {
-                ...chat,
-                messages: [
-                  ...chat.messages,
-                  {
-                    role: "assistant",
-                    content: data.reply || "Não recebi uma resposta.",
-                  },
-                ],
-                updatedAt: Date.now(),
-              }
-            : chat
-        )
-      );
+      if (!response.body) {
+        throw new Error("O servidor não iniciou a transmissão.");
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      let buffer = "";
+      let streamedReply = "";
+
+      function addStreamedText(chunk: string) {
+        streamedReply += chunk;
+
+        setChats((current) =>
+          current.map((chat) => {
+            if (chat.id !== chatId) return chat;
+
+            const chatMessages = [...chat.messages];
+            const lastMessage = chatMessages[chatMessages.length - 1];
+
+            if (lastMessage?.role === "assistant") {
+              chatMessages[chatMessages.length - 1] = {
+                role: "assistant",
+                content: streamedReply,
+              };
+            } else {
+              chatMessages.push({
+                role: "assistant",
+                content: streamedReply,
+              });
+            }
+
+            return {
+              ...chat,
+              messages: chatMessages,
+              updatedAt: Date.now(),
+            };
+          })
+        );
+      }
+
+      function processLine(line: string) {
+        const trimmed = line.trim();
+
+        if (!trimmed.startsWith("data:")) return;
+
+        const payload = trimmed.slice(5).trim();
+
+        if (!payload || payload === "[DONE]") return;
+
+        const data = JSON.parse(payload);
+
+        if (data.error?.message) {
+          throw new Error(data.error.message);
+        }
+
+        const chunk = data.choices?.[0]?.delta?.content;
+
+        if (typeof chunk === "string" && chunk.length > 0) {
+          addStreamedText(chunk);
+        }
+      }
+
+      while (true) {
+        const { value, done } = await reader.read();
+
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          processLine(line);
+        }
+      }
+
+      buffer += decoder.decode();
+
+      if (buffer.trim()) {
+        processLine(buffer);
+      }
+
+      if (!streamedReply) {
+        throw new Error(
+          "A inteligência artificial não devolveu uma resposta."
+        );
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -263,6 +339,58 @@ export default function Home() {
                 Sou Nadir Ibraimo. Estou aqui para conversar,
                 aprender e transformar as tuas ideias.
               </p>
+
+              <div
+                style={{
+                  width: "100%",
+                  maxWidth: "500px",
+                  marginTop: "24px",
+                  textAlign: "left",
+                }}
+              >
+                <label
+                  style={{
+                    display: "block",
+                    marginBottom: "8px",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                  }}
+                >
+                  Memória do Nadir
+                </label>
+
+                <textarea
+                  value={memory}
+                  onChange={(e) => setMemory(e.target.value)}
+                  placeholder="Escreve informações importantes que o Nadir deve recordar..."
+                  rows={4}
+                  style={{
+                    width: "100%",
+                    padding: "12px",
+                    border: "1px solid #ddd",
+                    borderRadius: "12px",
+                    resize: "vertical",
+                    font: "inherit",
+                    fontSize: "13px",
+                    boxSizing: "border-box",
+                  }}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setMemory("")}
+                  style={{
+                    marginTop: "8px",
+                    padding: "7px 12px",
+                    border: "1px solid #ddd",
+                    borderRadius: "8px",
+                    background: "white",
+                    cursor: "pointer",
+                  }}
+                >
+                  Apagar memória
+                </button>
+              </div>
             </div>
           ) : (
             <div className="messages">
@@ -297,19 +425,20 @@ export default function Home() {
                 </div>
               ))}
 
-              {loading && (
-                <div className="message-row assistant">
-                  <div className="assistant-avatar">
-                    <BrainCircuit size={17} />
-                  </div>
+              {loading &&
+                messages[messages.length - 1]?.role !== "assistant" && (
+                  <div className="message-row assistant">
+                    <div className="assistant-avatar">
+                      <BrainCircuit size={17} />
+                    </div>
 
-                  <div className="typing">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                    <div className="typing">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               <div ref={bottomRef} />
             </div>
