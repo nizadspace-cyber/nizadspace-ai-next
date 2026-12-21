@@ -94,18 +94,6 @@ button {
   background: #222;
 }
 
-.new-chat {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 12px;
-  border: 1px solid #383838;
-  border-radius: 9px;
-  background: #111;
-  color: #fff;
-  font-size: 12px;
-}
-
 /* ESTRUTURA */
 
 .app-layout {
@@ -251,16 +239,24 @@ button {
   text-align: center;
 }
 
-.welcome-icon {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #333;
-  border-radius: 15px;
-  color: #fff;
-  margin-bottom: 20px;
+.welcome-robot {
+  width: 230px;
+  height: 230px;
+  object-fit: contain;
+  margin-bottom: 18px;
+  animation: robotFloat 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px #ffffff18);
+}
+
+@keyframes robotFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
 }
 
 .welcome h1 {
@@ -491,6 +487,7 @@ button {
   from {
     opacity: 0.3;
   }
+
   to {
     opacity: 1;
   }
@@ -802,11 +799,6 @@ button {
     width: 20px;
   }
 
-  .new-chat {
-    padding: 7px 9px;
-    font-size: 11px;
-  }
-
   .app-layout {
     position: relative;
   }
@@ -834,6 +826,11 @@ button {
 
   .welcome {
     min-height: 55vh;
+  }
+
+  .welcome-robot {
+    width: 190px;
+    height: 190px;
   }
 
   .message-content {
