@@ -6,19 +6,19 @@
 }
 
 :root {
-  color-scheme: light;
-  --background: #ffffff;
-  --surface: #f7f7f8;
-  --text: #202123;
-  --muted: #777777;
-  --border: #e5e5e5;
+  color-scheme: dark;
+  --background: #000000;
+  --surface: #171717;
+  --text: #ffffff;
+  --muted: #a0a0a0;
+  --border: #303030;
 }
 
 html,
 body {
   min-height: 100%;
-  background: var(--background);
-  color: var(--text);
+  background: #000000;
+  color: #ffffff;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -41,7 +41,7 @@ button {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #fff;
+  background: #000;
 }
 
 .chat-header {
@@ -51,8 +51,8 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid var(--border);
-  background: #fff;
+  border-bottom: 1px solid #303030;
+  background: #000;
   flex-shrink: 0;
   z-index: 5;
 }
@@ -64,10 +64,11 @@ button {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.4px;
+  color: #fff;
 }
 
 .brand svg {
-  color: #333;
+  color: #fff;
 }
 
 .brand strong {
@@ -82,12 +83,12 @@ button {
   justify-content: center;
   border: none;
   border-radius: 9px;
-  background: white;
-  color: #333;
+  background: #000;
+  color: #fff;
 }
 
 .history-toggle:hover {
-  background: #f3f3f3;
+  background: #222;
 }
 
 .new-chat {
@@ -95,16 +96,16 @@ button {
   align-items: center;
   gap: 7px;
   padding: 8px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid #383838;
   border-radius: 9px;
-  background: white;
-  color: #333;
+  background: #111;
+  color: #fff;
   font-size: 12px;
 }
 
 .new-chat:hover,
 .sidebar-new-chat:hover {
-  background: #f5f5f5;
+  background: #252525;
 }
 
 .app-layout {
@@ -121,8 +122,8 @@ button {
   display: flex;
   flex-direction: column;
   padding: 18px 12px;
-  border-right: 1px solid var(--border);
-  background: #fafafa;
+  border-right: 1px solid #303030;
+  background: #101010;
   overflow-y: auto;
 }
 
@@ -131,13 +132,13 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 3px 8px 14px;
-  color: #555;
+  color: #fff;
   font-size: 12px;
   font-weight: 700;
 }
 
 .history-count {
-  color: #999;
+  color: #888;
   font-size: 11px;
   font-weight: 400;
 }
@@ -149,10 +150,10 @@ button {
   justify-content: center;
   gap: 8px;
   padding: 11px;
-  border: 1px solid #e3e3e3;
+  border: 1px solid #383838;
   border-radius: 9px;
-  background: white;
-  color: #333;
+  background: #171717;
+  color: #fff;
   font-size: 12px;
 }
 
@@ -165,7 +166,7 @@ button {
 
 .empty-history {
   padding: 12px 8px;
-  color: #999;
+  color: #888;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -180,7 +181,7 @@ button {
 
 .history-item:hover,
 .history-item.selected {
-  background: #eee;
+  background: #252525;
 }
 
 .history-open {
@@ -192,14 +193,14 @@ button {
   padding: 8px 6px;
   border: none;
   background: transparent;
-  color: #444;
+  color: #eee;
   text-align: left;
   font-size: 12px;
 }
 
 .history-open svg {
   flex-shrink: 0;
-  color: #777;
+  color: #aaa;
 }
 
 .history-open span {
@@ -222,8 +223,8 @@ button {
 }
 
 .delete-chat:hover {
-  background: white;
-  color: #d32f2f;
+  background: #333;
+  color: #fff;
 }
 
 /* Área da conversa */
@@ -237,6 +238,7 @@ button {
   padding: 25px 24px 150px;
   overflow-y: auto;
   scroll-behavior: smooth;
+  background: #000;
 }
 
 .welcome {
@@ -254,9 +256,9 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border);
+  border: 1px solid #333;
   border-radius: 15px;
-  color: #333;
+  color: #fff;
   margin-bottom: 20px;
 }
 
@@ -264,12 +266,13 @@ button {
   font-size: clamp(23px, 4vw, 30px);
   font-weight: 600;
   letter-spacing: -1px;
+  color: #fff;
 }
 
 .welcome p {
   max-width: 420px;
   margin-top: 12px;
-  color: var(--muted);
+  color: #999;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -303,9 +306,9 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border);
+  border: 1px solid #383838;
   border-radius: 50%;
-  color: #333;
+  color: #fff;
 }
 
 .message-content {
@@ -317,7 +320,7 @@ button {
   max-width: 80%;
   padding: 10px 14px;
   border-radius: 18px;
-  background: #f1f1f1;
+  background: #242424;
 }
 
 .message-name {
@@ -325,22 +328,23 @@ button {
   margin-bottom: 5px;
   font-size: 12px;
   font-weight: 700;
-  color: #333;
+  color: #fff;
 }
 
 .message-text {
   font-size: 14px;
   line-height: 1.65;
-  color: #262626;
+  color: #f5f5f5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* Markdown: espaçamento compacto e natural */
+/* Markdown */
 
 .markdown-content {
   font-size: 14px;
   line-height: 1.65;
+  color: #f5f5f5;
 }
 
 .markdown-content p {
@@ -358,7 +362,7 @@ button {
   margin: 16px 0 8px;
   font-weight: 700;
   line-height: 1.35;
-  color: #202123;
+  color: #fff;
 }
 
 .markdown-content h1 {
@@ -375,7 +379,7 @@ button {
 
 .markdown-content strong {
   font-weight: 700;
-  color: #171717;
+  color: #fff;
 }
 
 .markdown-content em {
@@ -401,15 +405,16 @@ button {
 .markdown-content blockquote {
   margin: 10px 0;
   padding: 8px 12px;
-  border-left: 3px solid #bdbdbd;
-  background: #f7f7f7;
-  color: #555;
+  border-left: 3px solid #777;
+  background: #171717;
+  color: #ccc;
 }
 
 .markdown-content code {
   padding: 2px 5px;
   border-radius: 5px;
-  background: #f1f1f1;
+  background: #252525;
+  color: #fff;
   font-family: monospace;
   font-size: 13px;
 }
@@ -418,8 +423,10 @@ button {
   margin: 10px 0;
   padding: 12px;
   overflow-x: auto;
+  border: 1px solid #303030;
   border-radius: 10px;
-  background: #f4f4f4;
+  background: #111;
+  color: #fff;
 }
 
 .markdown-content pre code {
@@ -428,7 +435,7 @@ button {
 }
 
 .markdown-content a {
-  color: #2563eb;
+  color: #9dbbff;
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
@@ -436,7 +443,7 @@ button {
 .markdown-content hr {
   margin: 13px 0;
   border: 0;
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid #333;
 }
 
 .markdown-content table {
@@ -450,7 +457,7 @@ button {
 .markdown-content th,
 .markdown-content td {
   padding: 8px;
-  border: 1px solid #e5e5e5;
+  border: 1px solid #383838;
   text-align: left;
 }
 
@@ -467,7 +474,7 @@ button {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #999;
+  background: #bbb;
   animation: pulse 1s infinite alternate;
 }
 
@@ -480,8 +487,12 @@ button {
 }
 
 @keyframes pulse {
-  from { opacity: 0.3; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Campo de mensagens */
@@ -494,8 +505,8 @@ button {
   padding: 14px 20px 10px;
   background: linear-gradient(
     to top,
-    #fff 80%,
-    rgba(255, 255, 255, 0.9)
+    #000 80%,
+    rgba(0, 0, 0, 0.9)
   );
   z-index: 10;
 }
@@ -509,32 +520,35 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid #383838;
   border-radius: 18px;
-  background: white;
-  box-shadow: 0 2px 10px #00000008;
+  background: #111;
+  box-shadow: 0 2px 10px #00000030;
 }
 
 .composer:focus-within {
-  border-color: #aaa;
+  border-color: #777;
 }
 
 .composer textarea {
   flex: 1;
-  max-height: 130px;
+  max-height: 180px;
   min-height: 25px;
   resize: none;
   border: none;
   outline: none;
   background: transparent;
-  color: #222;
+  color: #fff;
   font-size: 14px;
   line-height: 1.5;
   padding: 5px 0;
+  overflow-y: hidden;
+  display: block;
+  transition: height 0.08s ease;
 }
 
 .composer textarea::placeholder {
-  color: #999;
+  color: #888;
 }
 
 .send-button {
@@ -546,12 +560,13 @@ button {
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: #222;
-  color: white;
+  background: #fff;
+  color: #000;
 }
 
 .send-button:disabled {
-  background: #d5d5d5;
+  background: #555;
+  color: #aaa;
   cursor: not-allowed;
 }
 
@@ -559,7 +574,7 @@ button {
   max-width: 760px;
   margin: 8px auto 0;
   text-align: center;
-  color: #999;
+  color: #777;
   font-size: 10px;
   line-height: 1.4;
 }
@@ -567,7 +582,7 @@ button {
 .error-message {
   max-width: 760px;
   margin: 0 auto 10px;
-  color: #c62828;
+  color: #ff7777;
   font-size: 12px;
 }
 
@@ -609,8 +624,8 @@ button {
     width: min(285px, 82vw);
     height: auto;
     z-index: 20;
-    background: #fafafa;
-    box-shadow: 8px 0 25px #00000012;
+    background: #101010;
+    box-shadow: 8px 0 25px #00000070;
   }
 
   .chat-area {
