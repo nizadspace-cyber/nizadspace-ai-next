@@ -282,7 +282,7 @@ export default function Home() {
         },
       ];
 
-      void updateAutomaticMemory(completedConversation);
+       await updateAutomaticMemory(completedConversation);
 
     } catch (err) {
       setError(
