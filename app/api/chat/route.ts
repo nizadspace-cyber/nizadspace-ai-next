@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     }
 
     const response = await fetch(
-      "https://openrouter.ai/api/v1/responses",
+      "https://openrouter.ai/api/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -31,9 +31,17 @@ export async function POST(request: Request) {
         },
         body: JSON.stringify({
           model: "openrouter/free",
-          instructions:
-            "És o NIZADSPACE AI, um assistente inteligente, claro, educado e prestável. Responde em português quando o utilizador escrever em português.",
-          input: message,
+          messages: [
+            {
+              role: "system",
+              content:
+                "És o NIZADSPACE AI, um assistente inteligente, claro, educado e prestável. Responde em português quando o utilizador escrever em português.",
+            },
+            {
+              role: "user",
+              content: message,
+            },
+          ],
         }),
       }
     );
@@ -45,18 +53,25 @@ export async function POST(request: Request) {
         {
           error:
             data.error?.message ||
-            "Erro ao contactar o serviço de inteligência artificial.",
+            "Erro ao contactar o OpenRouter.",
         },
         { status: response.status }
       );
     }
 
-    return NextResponse.json({
-      reply: data.output_text || "Não foi possível obter uma resposta.",
-    });
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      return NextResponse.json(
+        { error: "O serviço de IA não devolveu texto. Tenta novamente." },
+        { status: 502 }
+      );
+    }
+
+    return NextResponse.json({ reply });
   } catch {
     return NextResponse.json(
-      { error: "Ocorreu um erro no servidor." },
+      { error: "Erro interno no servidor." },
       { status: 500 }
     );
   }
