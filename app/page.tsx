@@ -1,17 +1,13 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowUp,
   BrainCircuit,
+  Plus,
+  Menu,
   Sparkles,
-  Code2,
-  Image,
-  BookOpen,
-  MessageSquare,
-  Zap,
-  Shield,
 } from "lucide-react";
 
 type ChatMessage = {
@@ -19,50 +15,26 @@ type ChatMessage = {
   content: string;
 };
 
-const features = [
-  {
-    icon: MessageSquare,
-    title: "Conversar com IA",
-    description: "Obtém respostas e explora novas ideias.",
-  },
-  {
-    icon: Code2,
-    title: "Programação",
-    description: "Desenvolve projetos e aprende a programar.",
-  },
-  {
-    icon: Image,
-    title: "Criatividade",
-    description: "Transforma ideias em novos conceitos.",
-  },
-  {
-    icon: BookOpen,
-    title: "Aprendizagem",
-    description: "Expande os teus conhecimentos.",
-  },
-  {
-    icon: Zap,
-    title: "Produtividade",
-    description: "Organiza tarefas e poupa tempo.",
-  },
-  {
-    icon: Shield,
-    title: "Segurança",
-    description: "Uma experiência pensada para proteger os utilizadores.",
-  },
-];
-
 export default function Home() {
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
+  }, [messages, loading]);
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const message = prompt.trim();
-
     if (!message || loading) return;
 
     const updatedMessages: ChatMessage[] = [
@@ -82,174 +54,138 @@ export default function Home() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          messages: updatedMessages.slice(-20),
+          messages: updatedMessages.slice(-10),
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.error || "Não foi possível obter uma resposta."
-        );
+        throw new Error(data.error || "Não foi possível obter uma resposta.");
       }
-
-      const assistantMessage: ChatMessage = {
-        role: "assistant",
-        content: data.reply,
-      };
 
       setMessages((current) => [
         ...current,
-        assistantMessage,
+        {
+          role: "assistant",
+          content: data.reply || "Não recebi uma resposta.",
+        },
       ]);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Ocorreu um erro. Tenta novamente."
+        err instanceof Error ? err.message : "Ocorreu um erro. Tenta novamente."
       );
     } finally {
       setLoading(false);
+      inputRef.current?.focus();
     }
   }
 
+  function newChat() {
+    setMessages([]);
+    setError("");
+    setPrompt("");
+    inputRef.current?.focus();
+  }
+
   return (
-    <main className="main">
-      <header className="header">
-        <div className="logo">
-          <BrainCircuit size={29} />
-          <span>
-            NIZADSPACE <b>AI</b>
-          </span>
+    <main className="app-shell">
+      <header className="chat-header">
+        <div className="brand">
+          <BrainCircuit size={23} />
+          <span>NIZADSPACE <strong>AI</strong></span>
         </div>
 
-        <button
-          className="login"
-          onClick={() => alert("Autenticação em preparação.")}
-        >
-          Entrar
+        <button className="new-chat" onClick={newChat}>
+          <Plus size={17} />
+          <span>Nova conversa</span>
         </button>
       </header>
 
-      <section className="hero">
-        <div className="tag">
-          <Sparkles size={15} />
-          O FUTURO DA INTELIGÊNCIA
-        </div>
-
-        <h1>
-          O teu espaço.
-          <span>Inteligência sem limites.</span>
-        </h1>
-
-        <p>
-          Aprende, cria, descobre e transforma as tuas ideias.
-          Bem-vindo a uma nova experiência de inteligência artificial.
-        </p>
-
-        <form className="chat" onSubmit={handleSubmit}>
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Pergunta qualquer coisa ao NIZADSPACE AI..."
-            aria-label="Escreve a tua pergunta"
-          />
-
-          <button
-            type="submit"
-            aria-label="Enviar pergunta"
-            disabled={loading}
-          >
-            {loading ? "..." : <ArrowUp size={22} />}
-          </button>
-        </form>
-
-        {messages.length > 0 && (
-          <div style={{ marginTop: "25px", textAlign: "left" }}>
+      <section className="chat-area">
+        {messages.length === 0 ? (
+          <div className="welcome">
+            <div className="welcome-icon">
+              <Sparkles size={25} />
+            </div>
+            <h1>Como posso ajudar?</h1>
+            <p>
+              Sou Nadir Ibraimo. Estou aqui para conversar,
+              aprender e transformar as tuas ideias.
+            </p>
+          </div>
+        ) : (
+          <div className="messages">
             {messages.map((item, index) => (
               <div
                 key={index}
-                style={{
-                  marginBottom: "15px",
-                  padding: "18px",
-                  borderRadius: "14px",
-                  background:
-                    item.role === "assistant"
-                      ? "rgba(130, 70, 255, 0.12)"
-                      : "rgba(255, 255, 255, 0.05)",
-                  border: "1px solid rgba(160, 100, 255, 0.3)",
-                  color: "#ffffff",
-                  lineHeight: "1.7",
-                  whiteSpace: "pre-wrap",
-                  overflowWrap: "anywhere",
-                }}
+                className={`message-row ${item.role}`}
               >
-                <strong
-                  style={{
-                    color:
-                      item.role === "assistant"
-                        ? "#c5a2ff"
-                        : "#ffffff",
-                  }}
-                >
-                  {item.role === "assistant"
-                    ? "NADIR IBRAIMO"
-                    : "TU"}
-                </strong>
+                {item.role === "assistant" && (
+                  <div className="assistant-avatar">
+                    <BrainCircuit size={17} />
+                  </div>
+                )}
 
-                <p style={{ marginTop: "10px" }}>
-                  {item.content}
-                </p>
+                <div className="message-content">
+                  {item.role === "assistant" && (
+                    <span className="message-name">Nadir Ibraimo</span>
+                  )}
+                  <div className="message-text">{item.content}</div>
+                </div>
               </div>
             ))}
+
+            {loading && (
+              <div className="message-row assistant">
+                <div className="assistant-avatar">
+                  <BrainCircuit size={17} />
+                </div>
+                <div className="typing">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+            )}
+
+            <div ref={bottomRef} />
           </div>
         )}
+      </section>
 
-        {loading && (
-          <p style={{ marginTop: "15px" }}>
-            Nadir Ibraimo está a preparar a resposta...
-          </p>
-        )}
+      <footer className="composer-area">
+        {error && <div className="error-message">{error}</div>}
 
-        {error && (
-          <div
-            style={{
-              marginTop: "20px",
-              padding: "15px",
-              borderRadius: "12px",
-              background: "rgba(255, 0, 70, 0.12)",
-              color: "#ff8da8",
-              textAlign: "left",
+        <form className="composer" onSubmit={handleSubmit}>
+          <textarea
+            ref={inputRef}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
             }}
+            placeholder="Envia uma mensagem..."
+            rows={1}
+            aria-label="Escreve a tua mensagem"
+          />
+
+          <button
+            className="send-button"
+            type="submit"
+            disabled={loading || !prompt.trim()}
+            aria-label="Enviar mensagem"
           >
-            {error}
-          </div>
-        )}
+            <ArrowUp size={19} />
+          </button>
+        </form>
 
-        <small>✦ A tua próxima grande ideia começa aqui.</small>
-      </section>
-
-      <section className="features">
-        <h2>Explora o poder da IA</h2>
-
-        <div className="cards">
-          {features.map((feature) => {
-            const Icon = feature.icon;
-
-            return (
-              <article key={feature.title}>
-                <Icon />
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      <footer>
-        © 2026 NIZADSPACE AI. Todos os direitos reservados.
+        <p className="disclaimer">
+          Nadir Ibraimo pode cometer erros. Verifica informações importantes.
+        </p>
       </footer>
     </main>
   );
