@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -514,8 +515,8 @@ export default function HomePage() {
           ) : messages.length === 0 ? (
             <div className="welcome">
               <img
-                src="/file_00000000cab88210b6500726f8d375f5.png"
-                alt="Fotografia de Nadir Ibraimo"
+                src="/file_000000002c5c8211a6594170869d3d5f.png"
+                alt="Robô NIZADSPACE AI"
                 className="welcome-robot"
               />
 
