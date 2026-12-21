@@ -82,8 +82,12 @@ export default function HomePage() {
       const savedMemory = localStorage.getItem("nizadspace-memory");
       if (savedMemory) setMemory(savedMemory);
 
-      setProfileName(localStorage.getItem("nizadspace-profile-name") || "Utilizador");
-      setProfilePhoto(localStorage.getItem("nizadspace-profile-photo") || "");
+      setProfileName(
+        localStorage.getItem("nizadspace-profile-name") || "Utilizador"
+      );
+      setProfilePhoto(
+        localStorage.getItem("nizadspace-profile-photo") || ""
+      );
     } catch {
       console.error("Não foi possível carregar os dados.");
     }
@@ -164,7 +168,8 @@ export default function HomePage() {
 
   async function updateAutomaticMemory(conversation: ChatMessage[]) {
     try {
-      const currentMemory = localStorage.getItem("nizadspace-memory") || "";
+      const currentMemory =
+        localStorage.getItem("nizadspace-memory") || "";
 
       const response = await fetch("/api/memory", {
         method: "POST",
@@ -211,7 +216,9 @@ export default function HomePage() {
     setChats((current) => {
       const exists = current.some((chat) => chat.id === chatId);
       return exists
-        ? current.map((chat) => chat.id === chatId ? updatedChat : chat)
+        ? current.map((chat) =>
+            chat.id === chatId ? updatedChat : chat
+          )
         : [updatedChat, ...current];
     });
 
@@ -234,7 +241,9 @@ export default function HomePage() {
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || "Não foi possível obter uma resposta.");
+        throw new Error(
+          data.error || "Não foi possível obter uma resposta."
+        );
       }
 
       if (!response.body) {
@@ -268,7 +277,11 @@ export default function HomePage() {
               });
             }
 
-            return { ...chat, messages: chatMessages, updatedAt: Date.now() };
+            return {
+              ...chat,
+              messages: chatMessages,
+              updatedAt: Date.now(),
+            };
           })
         );
       }
@@ -304,7 +317,9 @@ export default function HomePage() {
       if (buffer.trim()) processLine(buffer);
 
       if (!streamedReply) {
-        throw new Error("A inteligência artificial não devolveu uma resposta.");
+        throw new Error(
+          "A inteligência artificial não devolveu uma resposta."
+        );
       }
 
       await updateAutomaticMemory([
@@ -313,7 +328,9 @@ export default function HomePage() {
       ]);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Ocorreu um erro. Tenta novamente."
+        err instanceof Error
+          ? err.message
+          : "Ocorreu um erro. Tenta novamente."
       );
     } finally {
       setLoading(false);
@@ -334,7 +351,9 @@ export default function HomePage() {
 
         <div className="brand">
           <BrainCircuit size={23} />
-          <span>NIZADSPACE <strong>AI</strong></span>
+          <span>
+            NIZADSPACE <strong>AI</strong>
+          </span>
         </div>
 
         <div className="header-spacer" />
@@ -397,7 +416,10 @@ export default function HomePage() {
               <div className="profile-card">
                 <div className="profile-photo-wrap">
                   {profilePhoto ? (
-                    <img src={profilePhoto} alt="Fotografia de perfil" />
+                    <img
+                      src={profilePhoto}
+                      alt="Fotografia de perfil"
+                    />
                   ) : (
                     <div className="profile-initial">
                       {profileName.charAt(0).toUpperCase()}
@@ -430,7 +452,10 @@ export default function HomePage() {
                       onChange={(e) => setProfileName(e.target.value)}
                       placeholder="Escreve o teu nome"
                     />
-                    <button className="profile-save" onClick={saveProfile}>
+                    <button
+                      className="profile-save"
+                      onClick={saveProfile}
+                    >
                       <Save size={16} />
                       Guardar alterações
                     </button>
@@ -438,7 +463,9 @@ export default function HomePage() {
                 ) : (
                   <>
                     <h2>{profileName}</h2>
-                    <p className="profile-subtitle">Conta NIZADSPACE AI</p>
+                    <p className="profile-subtitle">
+                      Conta NIZADSPACE AI
+                    </p>
                     <button
                       className="profile-edit-button"
                       onClick={() => setEditingProfile(true)}
@@ -451,11 +478,15 @@ export default function HomePage() {
               </div>
 
               <div className="profile-settings">
-                <h3><Settings size={18} /> Configurações</h3>
+                <h3>
+                  <Settings size={18} /> Configurações
+                </h3>
                 <div className="settings-row">
                   <div>
                     <strong>Preferências da aplicação</strong>
-                    <span>Interface escura e experiência de utilização.</span>
+                    <span>
+                      Interface escura e experiência de utilização.
+                    </span>
                   </div>
                   <span className="settings-status">Escuro</span>
                 </div>
@@ -483,9 +514,12 @@ export default function HomePage() {
             </div>
           ) : messages.length === 0 ? (
             <div className="welcome">
-              <div className="welcome-icon">
-                <BrainCircuit size={25} />
-              </div>
+              <img
+                src="/file_000000002c5c8211a6594170869d3d5f.png"
+                alt="Robô NIZADSPACE AI"
+                className="welcome-robot"
+              />
+
               <h1>Como posso ajudar?</h1>
               <p>
                 Sou Nadir Ibraimo. Estou aqui para conversar,
@@ -495,7 +529,10 @@ export default function HomePage() {
           ) : (
             <div className="messages">
               {messages.map((item, index) => (
-                <div key={index} className={`message-row ${item.role}`}>
+                <div
+                  key={index}
+                  className={`message-row ${item.role}`}
+                >
                   {item.role === "assistant" && (
                     <div className="assistant-avatar">
                       <BrainCircuit size={17} />
@@ -504,29 +541,36 @@ export default function HomePage() {
 
                   <div className="message-content">
                     {item.role === "assistant" && (
-                      <span className="message-name">Nadir Ibraimo</span>
+                      <span className="message-name">
+                        Nadir Ibraimo
+                      </span>
                     )}
                     <div className="message-text markdown-content">
                       {item.role === "assistant" ? (
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                           {item.content}
                         </ReactMarkdown>
-                      ) : item.content}
+                      ) : (
+                        item.content
+                      )}
                     </div>
                   </div>
                 </div>
               ))}
 
-              {loading && messages[messages.length - 1]?.role !== "assistant" && (
-                <div className="message-row assistant">
-                  <div className="assistant-avatar">
-                    <BrainCircuit size={17} />
+              {loading &&
+                messages[messages.length - 1]?.role !== "assistant" && (
+                  <div className="message-row assistant">
+                    <div className="assistant-avatar">
+                      <BrainCircuit size={17} />
+                    </div>
+                    <div className="typing">
+                      <span></span>
+                      <span></span>
+                      <span></span>
+                    </div>
                   </div>
-                  <div className="typing">
-                    <span></span><span></span><span></span>
-                  </div>
-                </div>
-              )}
+                )}
               <div ref={bottomRef} />
             </div>
           )}
