@@ -123,7 +123,6 @@ export default function Home() {
       localStorage.setItem("nizadspace-memory", data.memory);
       setMemory(data.memory);
     } catch {
-      // Uma falha na memória não deve interromper a conversa.
       console.error("Não foi possível atualizar a memória automática.");
     }
   }
@@ -275,7 +274,6 @@ export default function Home() {
         );
       }
 
-      // Atualiza a memória em segundo plano, sem atrasar a resposta.
       const completedConversation: ChatMessage[] = [
         ...updatedMessages,
         {
@@ -381,58 +379,6 @@ export default function Home() {
                 Sou Nadir Ibraimo. Estou aqui para conversar,
                 aprender e transformar as tuas ideias.
               </p>
-
-              <div
-                style={{
-                  width: "100%",
-                  maxWidth: "500px",
-                  marginTop: "24px",
-                  textAlign: "left",
-                }}
-              >
-                <label
-                  style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontSize: "13px",
-                    fontWeight: 600,
-                  }}
-                >
-                  Memória do Nadir
-                </label>
-
-                <textarea
-                  value={memory}
-                  onChange={(e) => setMemory(e.target.value)}
-                  placeholder="Escreve informações importantes que o Nadir deve recordar..."
-                  rows={4}
-                  style={{
-                    width: "100%",
-                    padding: "12px",
-                    border: "1px solid #ddd",
-                    borderRadius: "12px",
-                    resize: "vertical",
-                    font: "inherit",
-                    fontSize: "13px",
-                    boxSizing: "border-box",
-                  }}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setMemory("")}
-                  style={{
-                    marginTop: "8px",
-                    padding: "7px 12px",
-                    border: "1px solid #ddd",
-                    borderRadius: "8px",
-                    background: "white",
-                    cursor: "pointer",
-                  }}
-                >
-                  Apagar memória
-                </button>
-              </div>
             </div>
           ) : (
             <div className="messages">
