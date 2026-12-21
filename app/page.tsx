@@ -15,7 +15,6 @@ import {
   Home,
   History,
   UserRound,
-  Camera,
   Settings,
   Pencil,
   Save,
@@ -33,6 +32,8 @@ type ChatSession = {
   updatedAt: number;
 };
 
+type Tab = "home" | "history" | "profile";
+
 export default function HomePage() {
   const [prompt, setPrompt] = useState("");
   const [chats, setChats] = useState<ChatSession[]>([]);
@@ -42,14 +43,12 @@ export default function HomePage() {
   const [ready, setReady] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [memory, setMemory] = useState("");
-  const [activeTab, setActiveTab] = useState<"home" | "profile">("home");
+  const [activeTab, setActiveTab] = useState<Tab>("home");
   const [profileName, setProfileName] = useState("Utilizador");
-  const [profilePhoto, setProfilePhoto] = useState("");
   const [editingProfile, setEditingProfile] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const photoRef = useRef<HTMLInputElement>(null);
 
   const activeChat = chats.find((chat) => chat.id === activeChatId);
   const messages = activeChat?.messages ?? [];
@@ -84,9 +83,6 @@ export default function HomePage() {
 
       setProfileName(
         localStorage.getItem("nizadspace-profile-name") || "Utilizador"
-      );
-      setProfilePhoto(
-        localStorage.getItem("nizadspace-profile-photo") || ""
       );
     } catch {
       console.error("Não foi possível carregar os dados.");
@@ -123,6 +119,11 @@ export default function HomePage() {
     setShowHistory(false);
   }
 
+  function openHistory() {
+    setActiveTab("history");
+    setShowHistory(false);
+  }
+
   function openProfile() {
     setActiveTab("profile");
     setShowHistory(false);
@@ -147,23 +148,7 @@ export default function HomePage() {
     const cleanName = profileName.trim() || "Utilizador";
     setProfileName(cleanName);
     localStorage.setItem("nizadspace-profile-name", cleanName);
-    localStorage.setItem("nizadspace-profile-photo", profilePhoto);
     setEditingProfile(false);
-  }
-
-  function changePhoto(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setProfilePhoto(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
   }
 
   async function updateAutomaticMemory(conversation: ChatMessage[]) {
@@ -338,6 +323,36 @@ export default function HomePage() {
     }
   }
 
+  function historyItems() {
+    if (chats.length === 0) {
+      return (
+        <p className="empty-history">
+          Ainda não tens conversas guardadas.
+        </p>
+      );
+    }
+
+    return chats.map((chat) => (
+      <div className="desktop-history-item" key={chat.id}>
+        <button
+          className="desktop-history-open"
+          onClick={() => openChat(chat.id)}
+        >
+          <MessageSquare size={17} />
+          <span>{chat.title}</span>
+        </button>
+
+        <button
+          className="desktop-history-delete"
+          onClick={() => deleteChat(chat.id)}
+          aria-label="Apagar conversa"
+        >
+          <Trash2 size={16} />
+        </button>
+      </div>
+    ));
+  }
+
   return (
     <main className="app-shell">
       <header className="chat-header">
@@ -361,8 +376,39 @@ export default function HomePage() {
 
       <div className="app-layout">
         <aside className={`sidebar ${showHistory ? "mobile-open" : ""}`}>
+          <nav className="desktop-nav">
+            <button
+              className={activeTab === "home" ? "selected" : ""}
+              onClick={goHome}
+            >
+              <Home size={19} />
+              <span>Início</span>
+            </button>
+
+            <button
+              className={activeTab === "history" ? "selected" : ""}
+              onClick={openHistory}
+            >
+              <History size={19} />
+              <span>Histórico</span>
+            </button>
+
+            <button onClick={newChat}>
+              <Plus size={19} />
+              <span>New</span>
+            </button>
+
+            <button
+              className={activeTab === "profile" ? "selected" : ""}
+              onClick={openProfile}
+            >
+              <UserRound size={19} />
+              <span>Perfil</span>
+            </button>
+          </nav>
+
           <div className="sidebar-heading">
-            <span>Histórico</span>
+            <span>Conversas recentes</span>
             <span className="history-count">{chats.length}</span>
           </div>
 
@@ -406,7 +452,15 @@ export default function HomePage() {
         </aside>
 
         <section className="chat-area">
-          {activeTab === "profile" ? (
+          {activeTab === "history" ? (
+            <div className="desktop-history-page">
+              <h1>Histórico</h1>
+              <p>As tuas conversas anteriores.</p>
+              <div className="desktop-history-list">
+                {historyItems()}
+              </div>
+            </div>
+          ) : activeTab === "profile" ? (
             <div className="profile-page">
               <div className="profile-heading">
                 <h1>O teu perfil</h1>
@@ -414,33 +468,8 @@ export default function HomePage() {
               </div>
 
               <div className="profile-card">
-                <div className="profile-photo-wrap">
-                  {profilePhoto ? (
-                    <img
-                      src={profilePhoto}
-                      alt="Fotografia de perfil"
-                    />
-                  ) : (
-                    <div className="profile-initial">
-                      {profileName.charAt(0).toUpperCase()}
-                    </div>
-                  )}
-
-                  <button
-                    className="photo-edit-button"
-                    onClick={() => photoRef.current?.click()}
-                    aria-label="Alterar fotografia"
-                  >
-                    <Camera size={16} />
-                  </button>
-
-                  <input
-                    ref={photoRef}
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={changePhoto}
-                  />
+                <div className="profile-initial">
+                  {profileName.charAt(0).toUpperCase()}
                 </div>
 
                 {editingProfile ? (
@@ -481,6 +510,7 @@ export default function HomePage() {
                 <h3>
                   <Settings size={18} /> Configurações
                 </h3>
+
                 <div className="settings-row">
                   <div>
                     <strong>Preferências da aplicação</strong>
@@ -490,6 +520,7 @@ export default function HomePage() {
                   </div>
                   <span className="settings-status">Escuro</span>
                 </div>
+
                 <div className="settings-row">
                   <div>
                     <strong>Memória inteligente</strong>
@@ -499,6 +530,7 @@ export default function HomePage() {
                     {memory ? "Ativa" : "Disponível"}
                   </span>
                 </div>
+
                 <div className="settings-row">
                   <div>
                     <strong>Conversas guardadas</strong>
@@ -545,6 +577,7 @@ export default function HomePage() {
                         Nadir Ibraimo
                       </span>
                     )}
+
                     <div className="message-text markdown-content">
                       {item.role === "assistant" ? (
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -571,6 +604,7 @@ export default function HomePage() {
                     </div>
                   </div>
                 )}
+
               <div ref={bottomRef} />
             </div>
           )}
@@ -631,7 +665,7 @@ export default function HomePage() {
         </button>
 
         <button
-          className={showHistory ? "active" : ""}
+          className={activeTab === "history" || showHistory ? "active" : ""}
           onClick={() => {
             setActiveTab("home");
             setShowHistory(!showHistory);
@@ -652,8 +686,4 @@ export default function HomePage() {
         >
           <UserRound size={21} />
           <span>Perfil</span>
-        </button>
-      </nav>
-    </main>
-  );
-}
+    
