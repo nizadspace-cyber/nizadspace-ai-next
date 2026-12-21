@@ -2,11 +2,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   ArrowUp,
   BrainCircuit,
   Plus,
-  Menu,
   Sparkles,
 } from "lucide-react";
 
@@ -61,7 +62,9 @@ export default function Home() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Não foi possível obter uma resposta.");
+        throw new Error(
+          data.error || "Não foi possível obter uma resposta."
+        );
       }
 
       setMessages((current) => [
@@ -73,7 +76,9 @@ export default function Home() {
       ]);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Ocorreu um erro. Tenta novamente."
+        err instanceof Error
+          ? err.message
+          : "Ocorreu um erro. Tenta novamente."
       );
     } finally {
       setLoading(false);
@@ -93,7 +98,9 @@ export default function Home() {
       <header className="chat-header">
         <div className="brand">
           <BrainCircuit size={23} />
-          <span>NIZADSPACE <strong>AI</strong></span>
+          <span>
+            NIZADSPACE <strong>AI</strong>
+          </span>
         </div>
 
         <button className="new-chat" onClick={newChat}>
@@ -108,7 +115,9 @@ export default function Home() {
             <div className="welcome-icon">
               <Sparkles size={25} />
             </div>
+
             <h1>Como posso ajudar?</h1>
+
             <p>
               Sou Nadir Ibraimo. Estou aqui para conversar,
               aprender e transformar as tuas ideias.
@@ -129,9 +138,20 @@ export default function Home() {
 
                 <div className="message-content">
                   {item.role === "assistant" && (
-                    <span className="message-name">Nadir Ibraimo</span>
+                    <span className="message-name">
+                      Nadir Ibraimo
+                    </span>
                   )}
-                  <div className="message-text">{item.content}</div>
+
+                  <div className="message-text markdown-content">
+                    {item.role === "assistant" ? (
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {item.content}
+                      </ReactMarkdown>
+                    ) : (
+                      item.content
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -141,6 +161,7 @@ export default function Home() {
                 <div className="assistant-avatar">
                   <BrainCircuit size={17} />
                 </div>
+
                 <div className="typing">
                   <span></span>
                   <span></span>
@@ -155,7 +176,9 @@ export default function Home() {
       </section>
 
       <footer className="composer-area">
-        {error && <div className="error-message">{error}</div>}
+        {error && (
+          <div className="error-message">{error}</div>
+        )}
 
         <form className="composer" onSubmit={handleSubmit}>
           <textarea
