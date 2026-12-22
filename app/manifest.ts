@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NIZADSPACE AI",
-    short_name: "NIZADSPACE",
+    short_name: "NIZADSPACE AI",
     description:
       "A tua inteligência artificial. Aprende, cria e transforma ideias.",
     start_url: "/",
