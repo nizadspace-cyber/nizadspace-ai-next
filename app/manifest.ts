@@ -15,8 +15,14 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#08080b",
     icons: [
       {
-        src: "/file_000000002c5c8211a6594170869d3d5f.png",
-        sizes: "any",
+        src: "/launchericon-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/launchericon-512x512.png",
+        sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
