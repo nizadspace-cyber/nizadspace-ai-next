@@ -32,7 +32,42 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const isAuthenticated = !!data?.claims;
+
+  const pathname = request.nextUrl.pathname;
+
+  const isLoginPage = pathname === "/login";
+  const isCallbackPage = pathname.startsWith("/auth/callback");
+  const isApiRoute = pathname.startsWith("/api/");
+
+  if (!isAuthenticated && !isLoginPage && !isCallbackPage && !isApiRoute) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "";
+
+    const redirectResponse = NextResponse.redirect(url);
+
+    supabaseResponse.cookies.getAll().forEach(({ name, value, ...options }) => {
+      redirectResponse.cookies.set(name, value, options);
+    });
+
+    return redirectResponse;
+  }
+
+  if (isAuthenticated && isLoginPage) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+
+    const redirectResponse = NextResponse.redirect(url);
+
+    supabaseResponse.cookies.getAll().forEach(({ name, value, ...options }) => {
+      redirectResponse.cookies.set(name, value, options);
+    });
+
+    return redirectResponse;
+  }
 
   return supabaseResponse;
 }
