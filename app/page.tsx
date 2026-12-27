@@ -51,6 +51,8 @@ export default function HomePage() {
 
   // CARREGAR E RECUPERAR CONVERSAS
   useEffect(() => {
+    let cancelled = false;
+
     async function loadData() {
       let localChats: ChatSession[] = [];
 
@@ -78,11 +80,13 @@ export default function HomePage() {
         console.error("Erro ao carregar dados locais.");
       }
 
+      if (cancelled) return;
+
       try {
-        // Buscar conversas guardadas na nuvem
         const cloudChats = await getConversations();
 
-        // Juntar conversas locais e conversas da nuvem
+        if (cancelled) return;
+
         const conversationsMap = new Map<string, ChatSession>();
 
         for (const chat of [...cloudChats, ...localChats]) {
@@ -96,38 +100,35 @@ export default function HomePage() {
         const mergedChats = Array.from(conversationsMap.values())
           .sort((a, b) => b.updatedAt - a.updatedAt);
 
-        // Mostrar o histórico recuperado
         setChats(mergedChats);
         setReady(true);
 
-        // Migrar e sincronizar as conversas
-        try {
-          await Promise.all(
-            mergedChats.map(chat => saveConversation(chat))
-          );
+        await Promise.all(
+          mergedChats.map(chat => saveConversation(chat))
+        );
 
+        if (!cancelled) {
           setCloudReady(true);
-        } catch (syncError) {
-          console.error("Erro ao sincronizar conversas:", syncError);
-          setError(
-            "As conversas foram carregadas, mas a sincronização com a nuvem falhou."
-          );
         }
       } catch (cloudError) {
-        console.error("Erro ao recuperar conversas da nuvem:", cloudError);
+        console.error("Erro ao recuperar conversas:", cloudError);
 
-        // Se a nuvem falhar, preservar o histórico local
-        setChats(localChats);
-        setReady(true);
-        setCloudReady(false);
-
-        setError(
-          "Não foi possível ligar ao histórico na nuvem. As conversas locais foram preservadas."
-        );
+        if (!cancelled) {
+          setChats(localChats);
+          setReady(true);
+          setCloudReady(false);
+          setError(
+            "Não foi possível sincronizar com a nuvem. As conversas locais foram preservadas."
+          );
+        }
       }
     }
 
     loadData();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // GUARDAR LOCALMENTE
@@ -138,7 +139,7 @@ export default function HomePage() {
     localStorage.setItem("nizadspace-memory", memory);
   }, [chats, memory, ready]);
 
-  // SINCRONIZAR AUTOMATICAMENTE COM SUPABASE
+  // SINCRONIZAR COM SUPABASE
   useEffect(() => {
     if (!cloudReady || chats.length === 0) return;
 
@@ -148,15 +149,17 @@ export default function HomePage() {
           chats.map(chat => saveConversation(chat))
         );
       } catch (syncError) {
-        console.error("Erro ao guardar conversas na nuvem:", syncError);
-        setError("Não foi possível sincronizar algumas conversas com a nuvem.");
+        console.error("Erro ao sincronizar conversas:", syncError);
+        setError(
+          "Não foi possível sincronizar algumas conversas com a nuvem."
+        );
       }
-    }, 800);
+    }, 1000);
 
     return () => window.clearTimeout(timeout);
   }, [chats, cloudReady]);
 
-  // DESCER AUTOMATICAMENTE PARA A ÚLTIMA MENSAGEM
+  // DESCER PARA A ÚLTIMA MENSAGEM
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -166,7 +169,6 @@ export default function HomePage() {
 
   function resizeComposer() {
     const textarea = inputRef.current;
-
     if (!textarea) return;
 
     textarea.style.height = "auto";
@@ -195,7 +197,6 @@ export default function HomePage() {
     setPrompt("");
     setError("");
     setShowHistory(false);
-
     resetComposer();
     inputRef.current?.focus();
   }
@@ -222,11 +223,10 @@ export default function HomePage() {
     setPrompt("");
     setError("");
     setShowHistory(false);
-
     resetComposer();
   }
 
-  // APAGAR CONVERSA LOCAL E NA NUVEM
+  // APAGAR CONVERSA
   async function deleteChat(id: string) {
     setChats(current =>
       current.filter(chat => chat.id !== id)
@@ -240,19 +240,18 @@ export default function HomePage() {
       try {
         await deleteConversation(id);
       } catch (deleteError) {
-        console.error("Erro ao apagar conversa na nuvem:", deleteError);
+        console.error("Erro ao apagar conversa:", deleteError);
         setError("Não foi possível apagar a conversa da nuvem.");
       }
     }
   }
 
+  // GUARDAR PERFIL
   function saveProfile() {
     const name = profileName.trim() || "Utilizador";
 
     setProfileName(name);
-
     localStorage.setItem("nizadspace-profile-name", name);
-
     setEditingProfile(false);
   }
 
@@ -292,15 +291,11 @@ export default function HomePage() {
     if (!message || loading) return;
 
     const chatId = activeChatId || Date.now().toString();
-
     const existing = chats.find(chat => chat.id === chatId);
 
     const updatedMessages: ChatMessage[] = [
       ...(existing?.messages ?? []),
-      {
-        role: "user",
-        content: message
-      }
+      { role: "user", content: message }
     ];
 
     const updatedChat: ChatSession = {
@@ -415,12 +410,9 @@ export default function HomePage() {
 
         if (done) break;
 
-        buffer += decoder.decode(value, {
-          stream: true
-        });
+        buffer += decoder.decode(value, { stream: true });
 
         const lines = buffer.split("\n");
-
         buffer = lines.pop() ?? "";
 
         for (const line of lines) {
@@ -442,10 +434,7 @@ export default function HomePage() {
 
       await updateAutomaticMemory([
         ...updatedMessages,
-        {
-          role: "assistant",
-          content: streamedReply
-        }
+        { role: "assistant", content: streamedReply }
       ]);
     } catch (err) {
       setError(
@@ -474,10 +463,7 @@ export default function HomePage() {
           <div className="brand-icon">
             <BrainCircuit size={21} />
           </div>
-
-          <span>
-            NIZADSPACE <strong>AI</strong>
-          </span>
+          <span>NIZADSPACE <strong>AI</strong></span>
         </div>
 
         <button className="header-new" onClick={newChat}>
@@ -600,10 +586,7 @@ export default function HomePage() {
                   </p>
                 ) : (
                   chats.map(chat => (
-                    <div
-                      className="history-page-item"
-                      key={chat.id}
-                    >
+                    <div className="history-page-item" key={chat.id}>
                       <button onClick={() => openChat(chat.id)}>
                         <MessageSquare size={19} />
                         <span>{chat.title}</span>
@@ -681,7 +664,6 @@ export default function HomePage() {
                     <strong>Interface</strong>
                     <span>Experiência visual escura.</span>
                   </div>
-
                   <span className="settings-status">Escuro</span>
                 </div>
 
@@ -690,7 +672,6 @@ export default function HomePage() {
                     <strong>Memória inteligente</strong>
                     <span>Contexto guardado neste dispositivo.</span>
                   </div>
-
                   <span className="settings-status">
                     {memory ? "Ativa" : "Disponível"}
                   </span>
@@ -701,10 +682,7 @@ export default function HomePage() {
                     <strong>Conversas guardadas</strong>
                     <span>O teu histórico de conversas.</span>
                   </div>
-
-                  <span className="settings-status">
-                    {chats.length}
-                  </span>
+                  <span className="settings-status">{chats.length}</span>
                 </div>
 
                 <div className="settings-row">
@@ -712,7 +690,6 @@ export default function HomePage() {
                     <strong>Sincronização na nuvem</strong>
                     <span>Estado do histórico Supabase.</span>
                   </div>
-
                   <span className="settings-status">
                     {cloudReady ? "Ligada" : "A verificar"}
                   </span>
@@ -722,4 +699,153 @@ export default function HomePage() {
           ) : messages.length === 0 ? (
             <div className="welcome">
               <div className="robot-frame">
-                <
+                <img
+                  src="/file_000000002c5c8211a6594170869d3d5f.png"
+                  alt="Robô NIZADSPACE AI"
+                  className="welcome-robot"
+                />
+              </div>
+
+              <span className="welcome-tag">
+                O TEU ESPAÇO DE INTELIGÊNCIA
+              </span>
+
+              <h1>Como posso ajudar?</h1>
+
+              <p>
+                Sou Nadir Ibraimo. Estou aqui para conversar,
+                aprender e transformar as tuas ideias.
+              </p>
+                   </div>
+          ) : (
+            <div className="messages">
+              {messages.map((item, index) => (
+                <div
+                  key={index}
+                  className={`message-row ${item.role}`}
+                >
+                  {item.role === "assistant" && (
+                    <div className="assistant-avatar">
+                      <BrainCircuit size={18} />
+                    </div>
+                  )}
+
+                  <div className="message-content">
+                    {item.role === "assistant" && (
+                      <span className="message-name">
+                        NIZADSPACE AI
+                      </span>
+                    )}
+
+                    <div className="message-text markdown-content">
+                      {item.role === "assistant" ? (
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {item.content}
+                        </ReactMarkdown>
+                      ) : (
+                        item.content
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {loading &&
+                messages[messages.length - 1]?.role !== "assistant" && (
+                  <div className="message-row assistant">
+                    <div className="assistant-avatar">
+                      <BrainCircuit size={18} />
+                    </div>
+                    <div className="typing">
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                  </div>
+                )}
+
+              <div ref={bottomRef} />
+            </div>
+          )}
+        </section>
+      </div>
+
+      {activeTab === "home" && (
+        <footer className="composer-area">
+          {error && (
+            <div className="error-message">{error}</div>
+          )}
+
+          <form className="composer" onSubmit={handleSubmit}>
+            <textarea
+              ref={inputRef}
+              value={prompt}
+              onChange={e => {
+                setPrompt(e.target.value);
+                resizeComposer();
+              }}
+              onKeyDown={e => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
+              placeholder="Envia uma mensagem..."
+              rows={1}
+              aria-label="Escreve a tua mensagem"
+              style={{
+                overflowY: "hidden",
+                minHeight: "26px",
+                maxHeight: "40dvh"
+              }}
+            />
+
+            <button
+              className="send-button"
+              type="submit"
+              disabled={loading || !prompt.trim()}
+              aria-label="Enviar mensagem"
+            >
+              <ArrowUp size={20} strokeWidth={2.5} />
+            </button>
+          </form>
+
+          <p className="disclaimer">
+            NIZADSPACE AI pode cometer erros. Verifica informações importantes.
+          </p>
+        </footer>
+      )}
+
+      <nav className="bottom-nav">
+        <button
+          className={activeTab === "home" ? "active" : ""}
+          onClick={goHome}
+        >
+          <Home size={21} />
+          <span>Início</span>
+        </button>
+
+        <button
+          className={activeTab === "history" ? "active" : ""}
+          onClick={openHistory}
+        >
+          <History size={21} />
+          <span>Histórico</span>
+        </button>
+
+        <button onClick={newChat}>
+          <Plus size={23} />
+          <span>New</span>
+        </button>
+
+        <button
+          className={activeTab === "profile" ? "active" : ""}
+          onClick={openProfile}
+        >
+          <UserRound size={21} />
+          <span>Perfil</span>
+        </button>
+      </nav>
+    </main>
+  );
+}
