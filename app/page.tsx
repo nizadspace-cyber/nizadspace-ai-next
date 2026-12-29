@@ -167,6 +167,7 @@ export default function HomePage() {
     });
   }, [messages, loading]);
 
+  // AJUSTAR ALTURA DO CAMPO DE TEXTO
   function resizeComposer() {
     const textarea = inputRef.current;
     if (!textarea) return;
@@ -191,6 +192,7 @@ export default function HomePage() {
     inputRef.current.style.overflowY = "hidden";
   }
 
+  // NOVA CONVERSA
   function newChat() {
     setActiveTab("home");
     setActiveChatId(null);
@@ -201,6 +203,7 @@ export default function HomePage() {
     inputRef.current?.focus();
   }
 
+  // NAVEGAÇÃO
   function goHome() {
     setActiveTab("home");
     setShowHistory(false);
@@ -217,6 +220,7 @@ export default function HomePage() {
     setError("");
   }
 
+  // ABRIR CONVERSA
   function openChat(id: string) {
     setActiveChatId(id);
     setActiveTab("home");
@@ -288,7 +292,8 @@ export default function HomePage() {
 
     const message = prompt.trim();
 
-    if (!message || loading) return;
+    // IMPEDIR ENVIO ANTES DO CARREGAMENTO
+    if (!ready || !message || loading) return;
 
     const chatId = activeChatId || Date.now().toString();
     const existing = chats.find(chat => chat.id === chatId);
@@ -436,6 +441,7 @@ export default function HomePage() {
         ...updatedMessages,
         { role: "assistant", content: streamedReply }
       ]);
+
     } catch (err) {
       setError(
         err instanceof Error
@@ -450,7 +456,9 @@ export default function HomePage() {
 
   return (
     <main className="app-shell">
+
       <header className="chat-header">
+
         <button
           className="history-toggle"
           onClick={() => setShowHistory(!showHistory)}
@@ -463,13 +471,17 @@ export default function HomePage() {
           <div className="brand-icon">
             <BrainCircuit size={21} />
           </div>
-          <span>NIZADSPACE <strong>AI</strong></span>
+
+          <span>
+            NIZADSPACE <strong>AI</strong>
+          </span>
         </div>
 
         <button className="header-new" onClick={newChat}>
           <Plus size={18} />
           <span>Nova conversa</span>
         </button>
+
       </header>
 
       <div
@@ -478,11 +490,17 @@ export default function HomePage() {
       />
 
       <div className="app-layout">
+
         <aside className={`sidebar ${showHistory ? "mobile-open" : ""}`}>
+
           <div className="sidebar-top">
-            <div className="sidebar-label">MENU PRINCIPAL</div>
+
+            <div className="sidebar-label">
+              MENU PRINCIPAL
+            </div>
 
             <nav className="desktop-nav">
+
               <button
                 className={activeTab === "home" ? "selected" : ""}
                 onClick={goHome}
@@ -511,16 +529,20 @@ export default function HomePage() {
                 <UserRound size={19} />
                 <span>Perfil</span>
               </button>
+
             </nav>
+
           </div>
 
           <div className="sidebar-history">
+
             <div className="sidebar-heading">
               <span>CONVERSAS RECENTES</span>
               <span className="history-count">{chats.length}</span>
             </div>
 
             <div className="history-list">
+
               {chats.length === 0 ? (
                 <p className="empty-history">
                   As tuas conversas aparecerão aqui.
@@ -533,6 +555,7 @@ export default function HomePage() {
                       activeChatId === chat.id ? "selected" : ""
                     }`}
                   >
+
                     <button
                       className="history-open"
                       onClick={() => openChat(chat.id)}
@@ -548,13 +571,16 @@ export default function HomePage() {
                     >
                       <Trash2 size={15} />
                     </button>
+
                   </div>
                 ))
               )}
+
             </div>
           </div>
 
           <div className="sidebar-account">
+
             <div className="account-avatar">
               {profileName.charAt(0).toUpperCase()}
             </div>
@@ -564,15 +590,23 @@ export default function HomePage() {
               <span>NIZADSPACE AI</span>
             </div>
 
-            <button onClick={openProfile} aria-label="Abrir perfil">
+            <button
+              onClick={openProfile}
+              aria-label="Abrir perfil"
+            >
               <Settings size={18} />
             </button>
+
           </div>
+
         </aside>
 
         <section className="chat-area">
+
           {activeTab === "history" ? (
+
             <div className="page-content">
+
               <div className="page-heading">
                 <span className="eyebrow">A TUA ACTIVIDADE</span>
                 <h1>Histórico</h1>
@@ -580,13 +614,18 @@ export default function HomePage() {
               </div>
 
               <div className="history-page-list">
+
                 {chats.length === 0 ? (
                   <p className="empty-history">
                     Ainda não tens conversas guardadas.
                   </p>
                 ) : (
                   chats.map(chat => (
-                    <div className="history-page-item" key={chat.id}>
+                    <div
+                      className="history-page-item"
+                      key={chat.id}
+                    >
+
                       <button onClick={() => openChat(chat.id)}>
                         <MessageSquare size={19} />
                         <span>{chat.title}</span>
@@ -598,13 +637,19 @@ export default function HomePage() {
                       >
                         <Trash2 size={17} />
                       </button>
+
                     </div>
                   ))
                 )}
+
               </div>
+
             </div>
+
           ) : activeTab === "profile" ? (
+
             <div className="page-content profile-page">
+
               <div className="page-heading">
                 <span className="eyebrow">CONTA</span>
                 <h1>O teu perfil</h1>
@@ -612,13 +657,18 @@ export default function HomePage() {
               </div>
 
               <div className="profile-card">
+
                 <div className="profile-initial">
                   {profileName.charAt(0).toUpperCase()}
                 </div>
 
                 {editingProfile ? (
+
                   <div className="profile-edit">
-                    <label htmlFor="profile-name">Nome</label>
+
+                    <label htmlFor="profile-name">
+                      Nome
+                    </label>
 
                     <input
                       id="profile-name"
@@ -634,10 +684,14 @@ export default function HomePage() {
                       <Save size={16} />
                       Guardar alterações
                     </button>
+
                   </div>
+
                 ) : (
+
                   <>
                     <h2>{profileName}</h2>
+
                     <p className="profile-subtitle">
                       Conta NIZADSPACE AI
                     </p>
@@ -650,10 +704,13 @@ export default function HomePage() {
                       Editar perfil
                     </button>
                   </>
+
                 )}
+
               </div>
 
               <div className="profile-settings">
+
                 <h3>
                   <Settings size={18} />
                   Configurações
@@ -682,7 +739,9 @@ export default function HomePage() {
                     <strong>Conversas guardadas</strong>
                     <span>O teu histórico de conversas.</span>
                   </div>
-                  <span className="settings-status">{chats.length}</span>
+                  <span className="settings-status">
+                    {chats.length}
+                  </span>
                 </div>
 
                 <div className="settings-row">
@@ -694,13 +753,19 @@ export default function HomePage() {
                     {cloudReady ? "Ligada" : "A verificar"}
                   </span>
                 </div>
+
               </div>
+
             </div>
+
           ) : messages.length === 0 ? (
+
             <div className="welcome">
+
               <div className="robot-frame">
                 <img
                   src="/file_000000002c5c8211a6594170869d3d5f.png"
+             
                   alt="Robô NIZADSPACE AI"
                   className="welcome-robot"
                 />
@@ -716,14 +781,20 @@ export default function HomePage() {
                 Sou Nadir Ibraimo. Estou aqui para conversar,
                 aprender e transformar as tuas ideias.
               </p>
-                   </div>
+
+            </div>
+
           ) : (
+
             <div className="messages">
+
               {messages.map((item, index) => (
+
                 <div
                   key={index}
                   className={`message-row ${item.role}`}
                 >
+
                   {item.role === "assistant" && (
                     <div className="assistant-avatar">
                       <BrainCircuit size={18} />
@@ -731,6 +802,7 @@ export default function HomePage() {
                   )}
 
                   <div className="message-content">
+
                     {item.role === "assistant" && (
                       <span className="message-name">
                         NIZADSPACE AI
@@ -738,45 +810,69 @@ export default function HomePage() {
                     )}
 
                     <div className="message-text markdown-content">
+
                       {item.role === "assistant" ? (
+
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                           {item.content}
                         </ReactMarkdown>
+
                       ) : (
                         item.content
                       )}
+
                     </div>
+
                   </div>
+
                 </div>
+
               ))}
 
               {loading &&
                 messages[messages.length - 1]?.role !== "assistant" && (
+
                   <div className="message-row assistant">
+
                     <div className="assistant-avatar">
                       <BrainCircuit size={18} />
                     </div>
+
                     <div className="typing">
                       <span />
                       <span />
                       <span />
                     </div>
+
                   </div>
+
                 )}
 
               <div ref={bottomRef} />
+
             </div>
+
           )}
+
         </section>
+
       </div>
 
       {activeTab === "home" && (
+
         <footer className="composer-area">
+
           {error && (
-            <div className="error-message">{error}</div>
+            <div className="error-message">
+              {error}
+            </div>
           )}
 
-          <form className="composer" onSubmit={handleSubmit}>
+          <form
+            className="composer"
+            onSubmit={handleSubmit}
+          >
+
             <textarea
               ref={inputRef}
               value={prompt}
@@ -803,20 +899,24 @@ export default function HomePage() {
             <button
               className="send-button"
               type="submit"
-              disabled={loading || !prompt.trim()}
+              disabled={!ready || loading || !prompt.trim()}
               aria-label="Enviar mensagem"
             >
               <ArrowUp size={20} strokeWidth={2.5} />
             </button>
+
           </form>
 
           <p className="disclaimer">
             NIZADSPACE AI pode cometer erros. Verifica informações importantes.
           </p>
+
         </footer>
+
       )}
 
       <nav className="bottom-nav">
+
         <button
           className={activeTab === "home" ? "active" : ""}
           onClick={goHome}
@@ -845,7 +945,9 @@ export default function HomePage() {
           <UserRound size={21} />
           <span>Perfil</span>
         </button>
+
       </nav>
+
     </main>
   );
 }
